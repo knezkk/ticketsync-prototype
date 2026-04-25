@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TicketSync · Design Prototype (Figma-style)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-canvas: #0a0d13; --bg-surface: #11151c; --bg-elevated: #1a1f2a;
+  --border-subtle: #1f2633; --border-default: #2a3343; --border-strong: #3a4558;
+  --text-primary: #e6edf3; --text-secondary: #8b94a5; --text-muted: #5a6372;
+  --green-400: #4ade80; --green-500: #22c55e; --green-950: #052e16;
+  --red-400: #f87171; --red-500: #ef4444; --red-950: #450a0a;
+  --amber-400: #fbbf24; --amber-500: #f59e0b; --amber-950: #451a03;
+  --blue-400: #60a5fa; --blue-500: #3b82f6;
+  --cyan-400: #22d3ee; --cyan-950: #083344;
+  --purple-400: #c084fc; --purple-500: #a855f7; --purple-950: #2e1065;
+  --mkt-viv: #f08c00; --mkt-tic: #10b981; --mkt-hlt: #ec4899; --mkt-sgk: #ef4444;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  /* Prototype shell tokens */
+  --shell-bg: #06080c;
+  --shell-surface: #0e1218;
+  --shell-border: #1c2230;
+  --shell-accent: #a855f7;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--shell-bg); color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; height: 100vh; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+button { font-family: inherit; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 4px; }
+
+/* ============================================================
+   PROTOTYPE SHELL (Figma-like chrome around the frames)
+   ============================================================ */
+.proto-shell { display: grid; grid-template-columns: 260px 1fr 320px; grid-template-rows: 48px 1fr; height: 100vh; }
+.proto-topbar { grid-column: 1 / 4; background: var(--shell-surface); border-bottom: 1px solid var(--shell-border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10; }
+.proto-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+.proto-brand .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--shell-accent), var(--blue-500)); }
+.proto-brand .label { color: var(--text-secondary); font-size: 11px; font-weight: 500; padding: 2px 7px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); border-radius: 3px; font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.proto-toolbar { display: flex; align-items: center; gap: 6px; }
+.proto-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: transparent; color: var(--text-secondary); border: 1px solid transparent; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; transition: all 120ms; }
+.proto-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.proto-btn.active { background: rgba(168,85,247,0.15); color: var(--purple-400); border-color: rgba(168,85,247,0.3); }
+.proto-btn .kbd { display: inline-block; padding: 1px 4px; background: rgba(255,255,255,0.08); border-radius: 3px; font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
+.proto-frame-indicator { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); padding: 4px 10px; background: var(--bg-elevated); border: 1px solid var(--shell-border); border-radius: 4px; }
+.proto-frame-indicator strong { color: var(--text-primary); font-weight: 600; }
+
+/* Left sidebar: frame navigator */
+.proto-sidebar { background: var(--shell-surface); border-right: 1px solid var(--shell-border); overflow-y: auto; padding: 16px 0; }
+.proto-sidebar-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); padding: 0 16px 8px; font-weight: 600; }
+.proto-group { margin-bottom: 16px; }
+.proto-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); padding: 4px 16px; font-weight: 500; background: rgba(0,0,0,0.15); }
+.frame-list-item { display: flex; align-items: center; gap: 10px; padding: 7px 16px; cursor: pointer; font-size: 12px; color: var(--text-secondary); transition: all 120ms; border-left: 2px solid transparent; }
+.frame-list-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.frame-list-item.active { background: rgba(59,130,246,0.1); color: var(--text-primary); border-left-color: var(--blue-500); font-weight: 500; }
+.frame-list-num { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); min-width: 18px; }
+.frame-list-item.active .frame-list-num { color: var(--blue-400); }
+
+/* Right sidebar: comments */
+.proto-comments { background: var(--shell-surface); border-left: 1px solid var(--shell-border); overflow-y: auto; display: flex; flex-direction: column; }
+.comments-head { padding: 14px 16px; border-bottom: 1px solid var(--shell-border); display: flex; justify-content: space-between; align-items: center; }
+.comments-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 600; }
+.comments-count { font-family: var(--font-mono); font-size: 12px; color: var(--purple-400); padding: 2px 8px; background: rgba(168,85,247,0.15); border-radius: 999px; font-weight: 600; }
+.comments-body { flex: 1; overflow-y: auto; padding: 10px 0; }
+.comment-item { padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; transition: background 120ms; }
+.comment-item:hover { background: var(--bg-elevated); }
+.comment-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: var(--purple-500); color: white; border-radius: 50%; font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+.comment-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.comment-frame { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+.comment-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-left: auto; }
+.comment-text { font-size: 12px; color: var(--text-primary); line-height: 1.4; }
+.comment-empty { padding: 40px 20px; text-align: center; font-size: 12px; color: var(--text-muted); }
+.comments-footer { padding: 12px 16px; border-top: 1px solid var(--shell-border); background: rgba(0,0,0,0.2); display: flex; gap: 8px; }
+
+/* Canvas (where frames live) */
+.proto-canvas { position: relative; overflow: auto; background: var(--shell-bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><circle cx='1' cy='1' r='1' fill='%231a1f2a'/></svg>"); padding: 32px; }
+.frames { position: relative; }
+.frame { display: none; margin: 0 auto; width: 1440px; background: var(--bg-canvas); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--shell-border), 0 40px 80px rgba(0,0,0,0.5); position: relative; }
+.frame.active { display: block; }
+.frame-header { position: absolute; top: -30px; left: 0; font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); display: flex; gap: 10px; align-items: center; }
+.frame-header .tag { background: var(--shell-surface); color: var(--purple-400); padding: 2px 8px; border: 1px solid rgba(168,85,247,0.3); border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* Hotspot = clickable region with outline when hotspots are on */
+[data-goto] { cursor: pointer; position: relative; }
+body.show-hotspots [data-goto]::after { content: '→ ' attr(data-goto-label); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--purple-500); color: white; padding: 3px 8px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; border-radius: 3px; white-space: nowrap; pointer-events: none; z-index: 20; box-shadow: 0 2px 8px rgba(168,85,247,0.5); }
+body.show-hotspots [data-goto] { outline: 2px dashed var(--purple-500); outline-offset: 2px; background: rgba(168,85,247,0.08) !important; }
+
+/* Comment mode */
+body.comment-mode .proto-canvas { cursor: crosshair; }
+body.comment-mode .frame { cursor: crosshair; }
+.pin { position: absolute; width: 24px; height: 24px; background: var(--purple-500); color: white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(168,85,247,0.6); z-index: 30; border: 2px solid white; }
+.pin span { transform: rotate(45deg); }
+.pin-popover { position: absolute; top: 32px; left: 0; transform: translateX(-50%); width: 260px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 40; display: none; }
+.pin:hover .pin-popover, .pin.open .pin-popover { display: block; }
+.pin-textarea { width: 100%; background: var(--bg-canvas); border: 1px solid var(--border-default); color: var(--text-primary); font-family: inherit; font-size: 12px; padding: 8px; border-radius: 4px; resize: vertical; min-height: 60px; }
+.pin-actions { display: flex; justify-content: space-between; margin-top: 8px; }
+
+/* ============================================================
+   COMPONENT LIBRARY (re-used across frames)
+   ============================================================ */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 13px; font-weight: 500; border-radius: 6px; border: 1px solid transparent; cursor: pointer; line-height: 1.3; font-family: var(--font-sans); }
+.btn-primary { background: var(--blue-500); color: white; }
+.btn-secondary { background: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-danger { background: var(--red-500); color: white; }
+.btn-success { background: var(--green-500); color: var(--bg-canvas); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-lg { padding: 12px 20px; font-size: 14px; font-weight: 600; }
+
+.input, .select { width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 6px; color: var(--text-primary); font-family: inherit; font-size: 13px; }
+.input.num-input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label-txt { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+.field { margin-bottom: 16px; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-size: 10px; font-weight: 600; border-radius: 999px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.badge-active { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
+.badge-sold { background: var(--red-950); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); }
+.badge-pending { background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); }
+.badge-syncing { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
+.badge-delivered { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
+.badge-transit { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
+.badge-confirmed { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
+.badge-queued { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
+
+.mkt-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; font-size: 10px; font-weight: 600; border-radius: 3px; font-family: var(--font-mono); letter-spacing: 0.03em; margin-right: 3px; }
+.mkt-dot { width: 6px; height: 6px; border-radius: 50%; }
+.mkt-viv-bg { background: rgba(240,140,0,0.12); color: var(--mkt-viv); border: 1px solid rgba(240,140,0,0.25); }
+.mkt-tic-bg { background: rgba(16,185,129,0.12); color: var(--mkt-tic); border: 1px solid rgba(16,185,129,0.25); }
+.mkt-hlt-bg { background: rgba(236,72,153,0.12); color: var(--mkt-hlt); border: 1px solid rgba(236,72,153,0.25); }
+.mkt-sgk-bg { background: rgba(239,68,68,0.12); color: var(--mkt-sgk); border: 1px solid rgba(239,68,68,0.25); }
+.mkt-disabled { background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); }
+.token-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; background: var(--purple-950); color: var(--purple-400); border: 1px solid rgba(168,85,247,0.25); border-radius: 999px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+
+/* App topbar (inside each frame) */
+.app-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.app-topbar-left { display: flex; align-items: center; gap: 22px; }
+.app-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+.app-logo-mark { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, var(--purple-500), var(--blue-500)); }
+.app-logo-mark.admin { background: linear-gradient(135deg, var(--red-500), var(--amber-500)); }
+.admin-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 3px 8px; background: var(--red-950); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); border-radius: 3px; }
+.app-nav { display: flex; gap: 2px; }
+.app-nav a { padding: 8px 12px; color: var(--text-secondary); font-size: 13px; font-weight: 500; border-radius: 6px; text-decoration: none; cursor: pointer; }
+.app-nav a.active { color: var(--text-primary); background: var(--bg-elevated); }
+.app-topbar-right { display: flex; align-items: center; gap: 12px; }
+.tx-ticker { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.tx-ticker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-500); }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan-400), var(--purple-500)); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--bg-canvas); }
+
+/* Stats strip */
+.stats { display: grid; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.stats.c5 { grid-template-columns: repeat(5, 1fr); }
+.stats.c4 { grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 14px 20px; border-right: 1px solid var(--border-subtle); }
+.stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.stat-value { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+.stat-delta { font-family: var(--font-mono); font-size: 11px; margin-left: 6px; color: var(--green-400); }
+
+/* Toolbar */
+.toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 999px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.chip.active { background: var(--blue-500); color: white; border-color: var(--blue-500); }
+.chip .count { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { text-align: left; padding: 8px 20px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--border-default); background: var(--bg-surface); }
+tbody td { padding: 12px 20px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+tbody tr:hover { background: var(--bg-elevated); cursor: pointer; }
+.event-title { font-weight: 500; margin-bottom: 3px; }
+.event-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+.price-main { font-family: var(--font-mono); font-weight: 600; }
+.price-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green-500); margin-right: 4px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.5 } }
+
+/* Wizard shells */
+.wizard-shell { display: grid; grid-template-columns: 240px 1fr 380px; min-height: 780px; }
+.steps-rail { padding: 28px 20px; border-right: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.steps-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 16px; }
+.step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; position: relative; cursor: pointer; }
+.step:not(:last-child)::before { content: ''; position: absolute; left: 11px; top: 34px; bottom: -10px; width: 1px; background: var(--border-subtle); }
+.step.done:not(:last-child)::before { background: var(--green-500); }
+.step-num { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-default); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.step.active .step-num { background: var(--blue-500); color: white; border-color: var(--blue-500); }
+.step.done .step-num { background: var(--green-950); color: var(--green-400); border-color: var(--green-500); }
+.step-text .t1 { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.step.active .t1 { color: var(--text-primary); }
+.step-text .t2 { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.wizard-main { padding: 36px 48px; }
+.wizard-summary { padding: 32px 28px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); }
+
+h1.page-h { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
+p.page-lede { color: var(--text-secondary); font-size: 13px; margin: 0 0 24px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; }
+
+.summary-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
+.summary-row .l { color: var(--text-secondary); }
+.summary-row .v { font-family: var(--font-mono); color: var(--text-primary); font-weight: 500; }
+.info-box { padding: 14px; background: var(--cyan-950); border: 1px solid rgba(34,211,238,0.25); border-radius: 6px; font-size: 12px; color: var(--cyan-400); line-height: 1.5; margin-top: 20px; }
+.info-box strong { color: var(--text-primary); display: block; margin-bottom: 4px; }
+
+.mkt-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
+.mkt-left { display: flex; align-items: center; gap: 12px; }
+.mkt-logo { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; font-family: var(--font-mono); color: white; }
+.mkt-name { font-weight: 500; font-size: 13px; }
+.mkt-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
+.switch { position: relative; width: 34px; height: 20px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 999px; flex-shrink: 0; }
+.switch::after { content: ''; position: absolute; width: 14px; height: 14px; background: var(--text-muted); border-radius: 50%; top: 2px; left: 2px; transition: all 120ms; }
+.switch.on { background: var(--green-500); border-color: var(--green-500); }
+.switch.on::after { background: white; left: 16px; }
+
+/* SLA */
+.sla { display: flex; align-items: center; gap: 8px; }
+.sla-bar { width: 60px; height: 4px; background: var(--bg-elevated); border-radius: 2px; overflow: hidden; }
+.sla-fill { height: 100%; border-radius: 2px; }
+.sla-text { font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+.sla-ok .sla-fill { background: var(--green-500); } .sla-ok .sla-text { color: var(--green-400); }
+.sla-warn .sla-fill { background: var(--amber-500); } .sla-warn .sla-text { color: var(--amber-400); }
+.sla-critical .sla-fill { background: var(--red-500); } .sla-critical .sla-text { color: var(--red-400); font-weight: 700; }
+
+/* Payout */
+.balance-hero { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+.balance-card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 10px; padding: 20px 22px; }
+.balance-card.primary { background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(59,130,246,0.08)); border-color: rgba(168,85,247,0.2); }
+.balance-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 8px; }
+.balance-value { font-family: var(--font-mono); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+.balance-unit { font-size: 14px; color: var(--text-secondary); margin-left: 6px; }
+.balance-sub { font-size: 11px; color: var(--text-muted); margin-top: 8px; font-family: var(--font-mono); }
+.hash { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-400); }
+
+/* Admin shell */
+.admin-shell { display: grid; grid-template-columns: 340px 1fr 400px; min-height: 760px; }
+.queue { border-right: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.queue-head { padding: 16px 18px; border-bottom: 1px solid var(--border-subtle); }
+.queue-count { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
+.q-row { padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+.q-row.selected { background: rgba(59,130,246,0.08); border-left: 2px solid var(--blue-500); padding-left: 16px; }
+.q-row-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.q-name { font-weight: 500; font-size: 13px; }
+.q-ago { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.q-meta { display: flex; gap: 6px; font-size: 11px; color: var(--text-secondary); }
+.q-id { font-family: var(--font-mono); color: var(--text-muted); }
+.q-flag { padding: 1px 6px; font-size: 9px; font-weight: 700; border-radius: 2px; font-family: var(--font-mono); letter-spacing: 0.05em; }
+.q-flag-hi { background: var(--red-950); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); }
+.q-flag-md { background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); }
+.q-flag-lo { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+.admin-viewer { padding: 28px; }
+.admin-panel { background: var(--bg-surface); border-left: 1px solid var(--border-subtle); }
+.p-section { padding: 18px 20px; border-bottom: 1px solid var(--border-subtle); }
+.p-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+.p-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 12px; }
+.p-row .l { color: var(--text-secondary); }
+.p-row .v { font-family: var(--font-mono); color: var(--text-primary); }
+.verify-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 12px; }
+.check { width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.check-ok { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
+.check-warn { background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); }
+.decision-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px 20px; background: var(--bg-elevated); border-top: 1px solid var(--border-subtle); }
+
+/* Modal overlay */
+.modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 5; }
+.modal { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 32px; max-width: 440px; width: 100%; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+.modal h2 { margin: 0 0 10px; font-size: 20px; font-weight: 700; }
+.modal p { color: var(--text-secondary); font-size: 13px; margin: 0 0 20px; }
+
+.page-container { padding: 28px 24px; }
+.center-shell { max-width: 460px; margin: 56px auto; padding: 0 24px; }
+
+/* Top help bar inside canvas */
+.canvas-help { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.3); color: var(--purple-400); font-size: 11px; padding: 4px 12px; border-radius: 999px; z-index: 5; pointer-events: none; font-family: var(--font-mono); }
+body.show-hotspots .canvas-help { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PROTOTYPE SHELL
+     ============================================================ -->
+<div class="proto-shell">
+
+  <!-- TOPBAR -->
+  <header class="proto-topbar">
+    <div class="proto-brand">
+      <div class="dot"></div>
+      <span>TicketSync</span>
+      <span class="label">Design prototype</span>
+    </div>
+    <div class="proto-frame-indicator">Frame <strong id="frame-current">1</strong> / <span id="frame-total">16</span> · <span id="frame-name">—</span></div>
+    <div class="proto-toolbar">
+      <button class="proto-btn" onclick="prev()">← Prev</button>
+      <button class="proto-btn" onclick="next()">Next →</button>
+      <div style="width: 12px;"></div>
+      <button class="proto-btn" id="btn-hotspots" onclick="toggleHotspots()">⟲ Hotspots <span class="kbd">H</span></button>
+      <button class="proto-btn" id="btn-comments" onclick="toggleCommentMode()">◉ Comment <span class="kbd">C</span></button>
+      <button class="proto-btn" onclick="exportNotes()">Export ↓</button>
+    </div>
+  </header>
+
+  <!-- LEFT SIDEBAR: frame navigator -->
+  <aside class="proto-sidebar">
+    <div class="proto-sidebar-title">Frames</div>
+    <div id="frame-list"></div>
+  </aside>
+
+  <!-- CANVAS: frames render here -->
+  <main class="proto-canvas" id="canvas">
+    <div class="canvas-help">Press <b>H</b> to toggle hotspots · <b>C</b> for comment mode · <b>←/→</b> to navigate</div>
+    <div class="frames" id="frames">
+      <!-- ============================================================
+           FRAMES
+           ============================================================ -->
+
+      <!-- FRAME 1 · Login -->
+      <section class="frame" data-frame-id="1" data-frame-name="Login" data-frame-group="Onboarding">
+        <div class="frame-header"><span class="tag">Frame 1</span> Login / Landing</div>
+        <div style="background: var(--bg-canvas); min-height: 900px; display: flex; flex-direction: column;">
+          <div class="app-topbar">
+            <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">No account? <span data-goto="2" data-goto-label="Signup" style="color: var(--blue-400); cursor: pointer;">Sign up</span></div>
+          </div>
+          <div class="center-shell" style="flex: 1;">
+            <h1 class="page-h" style="text-align: center;">Log in</h1>
+            <p class="page-lede" style="text-align: center;">One listing. Four marketplaces. Paid in USDC.</p>
+            <div class="card" style="padding: 28px;">
+              <div class="field"><label class="label-txt">Email</label><input class="input" type="email" value="contact@karloknezic.com"></div>
+              <div class="field"><label class="label-txt">Password</label><input class="input" type="password" value="•••••••••"></div>
+              <div data-goto="3" data-goto-label="Dashboard"><button class="btn btn-primary btn-lg" style="width:100%;">Log in →</button></div>
+              <div style="text-align: center; margin-top: 16px; font-size: 12px;"><a style="color: var(--blue-400); cursor: pointer;">Forgot password?</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 2 · Signup -->
+      <section class="frame" data-frame-id="2" data-frame-name="Signup" data-frame-group="Onboarding">
+        <div class="frame-header"><span class="tag">Frame 2</span> Signup — account + wallet</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar">
+            <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Already a user? <span data-goto="1" data-goto-label="Login" style="color: var(--blue-400); cursor: pointer;">Log in</span></div>
+          </div>
+          <div style="max-width: 520px; margin: 40px auto; padding: 0 24px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 28px;">
+              <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 24px; height: 24px; border-radius: 50%; background: var(--blue-500); color: white; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 600;">1</div><span style="font-size: 12px;">Account</span></div>
+              <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+              <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 24px; height: 24px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px;">2</div><span style="font-size: 12px; color: var(--text-muted);">Wallet</span></div>
+            </div>
+            <h1 class="page-h">Start syndicating</h1>
+            <p class="page-lede">Signup takes 2 minutes. Wallet connect is next.</p>
+            <div class="card" style="padding: 28px;">
+              <div class="field"><label class="label-txt">Business email</label><input class="input" placeholder="you@brokerage.com"></div>
+              <div class="field"><label class="label-txt">Password</label><input class="input" type="password" placeholder="•••••••"></div>
+              <div class="field"><label class="label-txt">Business name</label><input class="input" placeholder="Karlo Tickets d.o.o."></div>
+              <div class="field"><label class="label-txt">Country</label><select class="select"><option>Croatia (HR)</option></select></div>
+              <div data-goto="3" data-goto-label="Dashboard"><button class="btn btn-primary btn-lg" style="width:100%;">Continue to wallet →</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 3 · Dashboard (listings) -->
+      <section class="frame" data-frame-id="3" data-frame-name="Dashboard · Listings" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 3</span> Seller dashboard — listings (default view)</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
+              <nav class="app-nav">
+                <a class="active">Listings</a>
+                <a data-goto="10" data-goto-label="Sales">Sales</a>
+                <a data-goto="12" data-goto-label="Payouts">Payouts</a>
+                <a data-goto="14" data-goto-label="Settings">Settings</a>
+              </nav>
+            </div>
+            <div class="app-topbar-right">
+              <div class="tx-ticker"><span class="dot"></span><span>4/4 MARKETS · LIVE</span></div>
+              <div data-goto="5" data-goto-label="New listing wizard"><button class="btn btn-primary btn-sm">+ New listing</button></div>
+              <div data-goto="15" data-goto-label="Admin disputes"><button class="btn btn-ghost btn-sm" title="Admin mode">⚙</button></div>
+              <div class="avatar">KK</div>
+            </div>
+          </div>
+          <div class="stats c5">
+            <div class="stat"><div class="stat-label">Active listings</div><div class="stat-value">87 <span class="stat-delta">+6</span></div></div>
+            <div class="stat"><div class="stat-label">Listed value</div><div class="stat-value">€142,830 <span class="stat-delta">+4.2%</span></div></div>
+            <div class="stat"><div class="stat-label">Sold (30d)</div><div class="stat-value">31 <span class="stat-delta">+12</span></div></div>
+            <div class="stat"><div class="stat-label">Gross (30d)</div><div class="stat-value">€48,290 <span class="stat-delta">+18%</span></div></div>
+            <div class="stat"><div class="stat-label">Pending payout</div><div class="stat-value">€12,438 <span class="stat-delta" style="color: var(--purple-400);">USDC</span></div></div>
+          </div>
+          <div class="toolbar">
+            <div style="display: flex; gap: 6px;">
+              <span class="chip active">All <span class="count">87</span></span>
+              <span class="chip">Active <span class="count">63</span></span>
+              <span class="chip">Syncing <span class="count">4</span></span>
+              <span class="chip">Sold <span class="count">31</span></span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" class="chip" placeholder="Search…" style="background: var(--bg-elevated); color: var(--text-primary); width: 220px;">
+              <button class="btn btn-secondary btn-sm">Export ↓</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th style="width: 32%;">Event</th><th>Seats</th><th>Qty</th><th>Price</th><th>Total</th><th>Marketplaces</th><th>Status</th><th>Synced</th></tr></thead>
+            <tbody>
+              <tr data-goto="4" data-goto-label="Listing detail">
+                <td><div class="event-title">Coldplay — Music of the Spheres</div><div class="event-sub">Wembley · 2026-07-04 · 19:30</div></td>
+                <td class="num">S102 · E</td><td class="num">2×</td><td class="price-main">€120.00</td><td class="price-main">€240.00</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></td>
+                <td><span class="badge badge-active"><span class="live-dot"></span>Active</span></td><td class="price-sub">12s</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Arctic Monkeys — European Tour</div><div class="event-sub">Milan · 2026-05-18 · 20:00</div></td>
+                <td class="num">FP · —</td><td class="num">4×</td><td class="price-main">€95.00</td><td class="price-main">€380.00</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span></td>
+                <td><span class="badge badge-sold">Sold on VIV</span></td><td class="price-sub">2m</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">F1 Monaco Grand Prix</div><div class="event-sub">Monaco · 2026-05-24 · 15:00</div></td>
+                <td class="num">K · 12</td><td class="num">1×</td><td class="price-main">€1,450</td><td class="price-main">€1,450</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span></td>
+                <td><span class="badge badge-syncing">● Syncing</span></td><td class="price-sub">—</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Real Madrid vs Barcelona — El Clásico</div><div class="event-sub">Bernabéu · 2026-10-26 · 21:00</div></td>
+                <td class="num">LAT · 132</td><td class="num">2×</td><td class="price-main">€680.00</td><td class="price-main">€1,360</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></td>
+                <td><span class="badge badge-active"><span class="live-dot"></span>Active</span></td><td class="price-sub">4m</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Taylor Swift — Eras Tour</div><div class="event-sub">Munich · 2026-07-15 · 19:00</div></td>
+                <td class="num">U2 · 201</td><td class="num">2×</td><td class="price-main">€540.00</td><td class="price-main">€1,080</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span></td>
+                <td><span class="badge badge-pending">Price alert</span></td><td class="price-sub">1h</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">UEFA Champions League Final</div><div class="event-sub">Wembley · 2026-05-30 · 21:00</div></td>
+                <td class="num">Cat 2 · 418</td><td class="num">2×</td><td class="price-main">€890.00</td><td class="price-main">€1,780</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></td>
+                <td><span class="badge badge-active"><span class="live-dot"></span>Active</span></td><td class="price-sub">18s</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Billie Eilish — Hit Me Hard and Soft</div><div class="event-sub">London · 2026-06-12 · 19:30</div></td>
+                <td class="num">FL3 · BB</td><td class="num">3×</td><td class="price-main">€185.00</td><td class="price-main">€555.00</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span></td>
+                <td><span class="badge badge-sold">Sold on HLT</span></td><td class="price-sub">28m</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">NBA Paris Game — Lakers vs Nets</div><div class="event-sub">Accor Arena · 2026-11-05 · 20:00</div></td>
+                <td class="num">110 · A</td><td class="num">2×</td><td class="price-main">€320.00</td><td class="price-main">€640.00</td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></td>
+                <td><span class="badge badge-active"><span class="live-dot"></span>Active</span></td><td class="price-sub">1h</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FRAME 4 · Listing detail -->
+      <section class="frame" data-frame-id="4" data-frame-name="Listing detail" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 4</span> Click listing → detail drawer</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
+              <nav class="app-nav"><a class="active">Listings</a><a>Sales</a><a>Payouts</a><a>Settings</a></nav>
+            </div>
+            <div class="app-topbar-right"><div class="avatar">KK</div></div>
+          </div>
+          <div style="padding: 24px; display: grid; grid-template-columns: 1fr 420px; gap: 24px;">
+            <div>
+              <div data-goto="3" data-goto-label="Back to listings" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 16px; cursor: pointer;">← Back to listings</div>
+              <h1 class="page-h">Coldplay — Music of the Spheres</h1>
+              <p class="page-lede">Listing <span class="num" style="color: var(--text-primary);">L-0001A4F</span> · created 2026-04-23</p>
+              <div class="card" style="padding: 24px; margin-bottom: 16px;">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Section</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">S102</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Row / Seats</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">E · 14,15</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Price / ea</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px; color: var(--green-400);">€120.00</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Total</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">€240.00</div></div>
+                </div>
+              </div>
+              <div class="card" style="padding: 20px; margin-bottom: 16px;">
+                <div class="summary-title">Sync status per marketplace</div>
+                <div style="display: grid; gap: 8px;">
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> VividSeats</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 8881924</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span> Ticombo</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 441199</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span> HelloTickets</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 2033158</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span> SeatGeek</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 77204</span></div>
+                </div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div class="summary-title">Activity</div>
+                <div style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); line-height: 1.8;">
+                  <div>14:32:04 · Listing created by Karlo K.</div>
+                  <div>14:32:08 · Sync job enqueued for 4 marketplaces</div>
+                  <div>14:32:12 · VIV accepted (id 8881924, 4s)</div>
+                  <div>14:32:15 · TIC accepted (id 441199, 7s)</div>
+                  <div>14:32:19 · HLT accepted (id 2033158, 11s)</div>
+                  <div>14:32:24 · SGK accepted (id 77204, 16s)</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card" style="padding: 20px; margin-bottom: 12px;">
+                <div class="summary-title">Actions</div>
+                <div style="display: grid; gap: 8px;">
+                  <button class="btn btn-primary">✎ Edit price</button>
+                  <button class="btn btn-secondary">↑ Edit seats</button>
+                  <button class="btn btn-secondary">⚙ Change marketplaces</button>
+                  <button class="btn btn-danger">⏸ Unpublish everywhere</button>
+                </div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div class="summary-title">Event</div>
+                <div style="font-weight: 600; margin-bottom: 6px;">Coldplay — Music of the Spheres</div>
+                <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); line-height: 1.6;">Wembley Stadium<br>2026-07-04 · 19:30<br>EVT-0x44A21</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 5 · New listing · step 1 event -->
+      <section class="frame" data-frame-id="5" data-frame-name="New listing · step 1 event" data-frame-group="New listing">
+        <div class="frame-header"><span class="tag">Frame 5</span> Wizard step 1 · pick event</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--text-muted);">Draft saved 4s ago</div><div data-goto="3" data-goto-label="Back to listings" style="color: var(--text-muted); cursor: pointer; font-size: 18px;">✕</div></div>
+          <div class="wizard-shell">
+            <aside class="steps-rail">
+              <div class="steps-title">New listing</div>
+              <div class="step active"><div class="step-num">1</div><div class="step-text"><div class="t1">Event</div><div class="t2">Select event</div></div></div>
+              <div class="step"><div class="step-num">2</div><div class="step-text"><div class="t1">Seats & price</div><div class="t2">—</div></div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-text"><div class="t1">Marketplaces</div><div class="t2">—</div></div></div>
+              <div class="step"><div class="step-num">4</div><div class="step-text"><div class="t1">Review & sync</div><div class="t2">—</div></div></div>
+            </aside>
+            <main class="wizard-main">
+              <h1 class="page-h">Find the event</h1>
+              <p class="page-lede">Search our catalog. If the event doesn't exist, we'll create it from marketplace IDs.</p>
+              <div class="field"><input class="input" placeholder="Search artist, team, venue…" style="font-size: 14px; padding: 12px;"></div>
+              <div style="margin-top: 20px;">
+                <div style="background: var(--bg-surface); border: 1px solid var(--blue-500); background: rgba(59,130,246,0.05); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px; margin-bottom: 8px; cursor: pointer;">
+                  <div style="width: 44px; height: 44px; border-radius: 6px; background: linear-gradient(135deg, var(--purple-500), var(--cyan-400));"></div>
+                  <div style="flex: 1;"><div style="font-weight: 500;">Coldplay — Music of the Spheres</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-07-04</div></div>
+                  <div><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></div>
+                </div>
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px; margin-bottom: 8px;">
+                  <div style="width: 44px; height: 44px; border-radius: 6px; background: linear-gradient(135deg, var(--amber-500), var(--red-500));"></div>
+                  <div style="flex: 1;"><div style="font-weight: 500;">Taylor Swift — Eras Tour</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Munich · 2026-07-15</div></div>
+                  <div><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span></div>
+                </div>
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px;">
+                  <div style="width: 44px; height: 44px; border-radius: 6px; background: linear-gradient(135deg, var(--green-500), var(--cyan-400));"></div>
+                  <div style="flex: 1;"><div style="font-weight: 500;">UEFA Champions League Final</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-05-30</div></div>
+                  <div><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></div>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
+                <button class="btn btn-secondary" data-goto="3" data-goto-label="Cancel">Cancel</button>
+                <div data-goto="6" data-goto-label="Step 2"><button class="btn btn-primary">Continue →</button></div>
+              </div>
+            </main>
+            <aside class="wizard-summary">
+              <div class="summary-title">Live preview</div>
+              <div class="card" style="padding: 14px; margin-bottom: 20px;">
+                <div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Selected event</div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Coldplay — Music of the Spheres</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-07-04</div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">Add seats and price in the next step.</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 6 · New listing · step 2 seats -->
+      <section class="frame" data-frame-id="6" data-frame-name="New listing · step 2 seats" data-frame-group="New listing">
+        <div class="frame-header"><span class="tag">Frame 6</span> Wizard step 2 · seats & price</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--text-muted);">Draft saved · auto-sync</div><div data-goto="3" data-goto-label="Exit" style="color: var(--text-muted); cursor: pointer; font-size: 18px;">✕</div></div>
+          <div class="wizard-shell">
+            <aside class="steps-rail">
+              <div class="steps-title">New listing</div>
+              <div class="step done" data-goto="5" data-goto-label="Back to step 1"><div class="step-num">✓</div><div class="step-text"><div class="t1">Event</div><div class="t2">Coldplay</div></div></div>
+              <div class="step active"><div class="step-num">2</div><div class="step-text"><div class="t1">Seats & price</div><div class="t2">S102 · E · 2×</div></div></div>
+              <div class="step"><div class="step-num">3</div><div class="step-text"><div class="t1">Marketplaces</div><div class="t2">—</div></div></div>
+              <div class="step"><div class="step-num">4</div><div class="step-text"><div class="t1">Review & sync</div><div class="t2">—</div></div></div>
+            </aside>
+            <main class="wizard-main">
+              <h1 class="page-h">Seats & price</h1>
+              <p class="page-lede">Where the seats are and what you're charging.</p>
+              <div class="grid-3"><div class="field"><label class="label-txt">Section</label><input class="input" value="102"></div><div class="field"><label class="label-txt">Row</label><input class="input" value="E"></div><div class="field"><label class="label-txt">Seats</label><input class="input num-input" value="14, 15"></div></div>
+              <div class="grid-2"><div class="field"><label class="label-txt">Qty</label><input class="input num-input" value="2"></div><div class="field"><label class="label-txt">Split</label><select class="select"><option>Pairs only</option></select></div></div>
+              <div class="grid-2"><div class="field"><label class="label-txt">Price / ea (EUR)</label><input class="input num-input" value="120.00"></div><div class="field"><label class="label-txt">Face (EUR)</label><input class="input num-input" value="85.00"></div></div>
+              <div class="field"><label class="label-txt">Delivery</label><select class="select"><option>Mobile transfer</option></select></div>
+              <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
+                <div data-goto="5" data-goto-label="Step 1"><button class="btn btn-secondary">← Back</button></div>
+                <div data-goto="7" data-goto-label="Step 3"><button class="btn btn-primary">Continue →</button></div>
+              </div>
+            </main>
+            <aside class="wizard-summary">
+              <div class="summary-title">Listing</div>
+              <div class="summary-row"><span class="l">Event</span><span class="v">Coldplay</span></div>
+              <div class="summary-row"><span class="l">Section / Row</span><span class="v">S102 · E</span></div>
+              <div class="summary-row"><span class="l">Qty</span><span class="v">2×</span></div>
+              <div class="summary-row"><span class="l">Price / ea</span><span class="v">€120.00</span></div>
+              <div class="summary-row"><span class="l" style="color: var(--text-primary); font-weight: 600;">Your payout</span><span class="v" style="font-size: 18px; color: var(--green-400);">€240.00</span></div>
+              <div class="info-box"><strong>How syndication works</strong>First sale wins — others unpublish within 10s.</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 7 · New listing · step 3 markets -->
+      <section class="frame" data-frame-id="7" data-frame-name="New listing · step 3 markets" data-frame-group="New listing">
+        <div class="frame-header"><span class="tag">Frame 7</span> Wizard step 3 · pick marketplaces</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--text-muted);">Draft saved</div><div data-goto="3" data-goto-label="Exit" style="color: var(--text-muted); cursor: pointer; font-size: 18px;">✕</div></div>
+          <div class="wizard-shell">
+            <aside class="steps-rail">
+              <div class="steps-title">New listing</div>
+              <div class="step done"><div class="step-num">✓</div><div class="step-text"><div class="t1">Event</div><div class="t2">Coldplay</div></div></div>
+              <div class="step done"><div class="step-num">✓</div><div class="step-text"><div class="t1">Seats & price</div><div class="t2">S102 · E · €240</div></div></div>
+              <div class="step active"><div class="step-num">3</div><div class="step-text"><div class="t1">Marketplaces</div><div class="t2">Pick channels</div></div></div>
+              <div class="step"><div class="step-num">4</div><div class="step-text"><div class="t1">Review & sync</div><div class="t2">—</div></div></div>
+            </aside>
+            <main class="wizard-main">
+              <h1 class="page-h">Where to sell</h1>
+              <p class="page-lede">First sale wins. We unpublish everywhere else within 10 seconds.</p>
+              <div class="mkt-toggle-row"><div class="mkt-left"><div class="mkt-logo" style="background: var(--mkt-viv)">VIV</div><div><div class="mkt-name">VividSeats</div><div class="mkt-sub">Fee 12% · Connected</div></div></div><div class="switch on"></div></div>
+              <div class="mkt-toggle-row"><div class="mkt-left"><div class="mkt-logo" style="background: var(--mkt-tic)">TIC</div><div><div class="mkt-name">Ticombo</div><div class="mkt-sub">Fee 10% · Connected</div></div></div><div class="switch on"></div></div>
+              <div class="mkt-toggle-row"><div class="mkt-left"><div class="mkt-logo" style="background: var(--mkt-hlt)">HLT</div><div><div class="mkt-name">HelloTickets</div><div class="mkt-sub">Fee 14% · Connected</div></div></div><div class="switch on"></div></div>
+              <div class="mkt-toggle-row"><div class="mkt-left"><div class="mkt-logo" style="background: var(--mkt-sgk)">SGK</div><div><div class="mkt-name">SeatGeek</div><div class="mkt-sub">Fee 9% · Connected</div></div></div><div class="switch on"></div></div>
+              <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
+                <div data-goto="6" data-goto-label="Step 2"><button class="btn btn-secondary">← Back</button></div>
+                <div data-goto="8" data-goto-label="Review"><button class="btn btn-primary">Review →</button></div>
+              </div>
+            </main>
+            <aside class="wizard-summary">
+              <div class="summary-title">Marketplace fees (est.)</div>
+              <div class="summary-row"><span class="l">VIV @ 12%</span><span class="v" style="color: var(--text-muted);">-€28.80</span></div>
+              <div class="summary-row"><span class="l">TIC @ 10%</span><span class="v" style="color: var(--text-muted);">-€24.00</span></div>
+              <div class="summary-row"><span class="l">HLT @ 14%</span><span class="v" style="color: var(--text-muted);">-€33.60</span></div>
+              <div class="summary-row"><span class="l">SGK @ 9%</span><span class="v" style="color: var(--text-muted);">-€21.60</span></div>
+              <div class="summary-row"><span class="l" style="color: var(--text-primary); font-weight: 600;">Net if sold on lowest</span><span class="v" style="font-size: 18px; color: var(--green-400);">€218.40</span></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 8 · Review -->
+      <section class="frame" data-frame-id="8" data-frame-name="New listing · step 4 review" data-frame-group="New listing">
+        <div class="frame-header"><span class="tag">Frame 8</span> Wizard step 4 · final review</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--text-muted);">Ready to publish</div><div style="color: var(--text-muted); cursor: pointer; font-size: 18px;" data-goto="3" data-goto-label="Exit">✕</div></div>
+          <div class="wizard-shell">
+            <aside class="steps-rail">
+              <div class="steps-title">New listing</div>
+              <div class="step done"><div class="step-num">✓</div><div class="step-text"><div class="t1">Event</div><div class="t2">Coldplay</div></div></div>
+              <div class="step done"><div class="step-num">✓</div><div class="step-text"><div class="t1">Seats & price</div><div class="t2">€240.00</div></div></div>
+              <div class="step done"><div class="step-num">✓</div><div class="step-text"><div class="t1">Marketplaces</div><div class="t2">4 channels</div></div></div>
+              <div class="step active"><div class="step-num">4</div><div class="step-text"><div class="t1">Review & sync</div><div class="t2">Publish</div></div></div>
+            </aside>
+            <main class="wizard-main">
+              <h1 class="page-h">Review & sync</h1>
+              <p class="page-lede">Final check. Publishing enqueues sync jobs.</p>
+              <div class="card" style="padding: 22px; margin-bottom: 16px;">
+                <div class="summary-title">Event</div>
+                <div style="font-weight: 600; font-size: 15px; margin-bottom: 4px;">Coldplay — Music of the Spheres</div>
+                <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-07-04 · 19:30</div>
+              </div>
+              <div class="card" style="padding: 22px; margin-bottom: 16px;">
+                <div class="summary-title">Seats & price</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Section</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px;">S102</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Row</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px;">E</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Qty</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px;">2×</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Price / ea</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px; color: var(--green-400);">€120.00</div></div>
+                </div>
+              </div>
+              <div class="card" style="padding: 22px; margin-bottom: 16px;">
+                <div class="summary-title">Marketplaces (4)</div>
+                <div>
+                  <span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span>
+                  <span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span>
+                  <span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span>
+                  <span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span>
+                </div>
+              </div>
+              <div class="info-box"><strong>Ready to sync</strong>Total potential payout €240.00 before fees. Goes live on 4 marketplaces within 30s.</div>
+              <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
+                <div data-goto="7" data-goto-label="Step 3"><button class="btn btn-secondary">← Back</button></div>
+                <div data-goto="9" data-goto-label="Success"><button class="btn btn-success btn-lg">Publish & sync 4 marketplaces →</button></div>
+              </div>
+            </main>
+            <aside class="wizard-summary">
+              <div class="summary-title">Summary</div>
+              <div class="summary-row"><span class="l">Event</span><span class="v">Coldplay</span></div>
+              <div class="summary-row"><span class="l">Section · Row</span><span class="v">S102 · E</span></div>
+              <div class="summary-row"><span class="l">Qty</span><span class="v">2×</span></div>
+              <div class="summary-row"><span class="l">Price / ea</span><span class="v">€120.00</span></div>
+              <div class="summary-row"><span class="l">Marketplaces</span><span class="v">4</span></div>
+              <div class="summary-row" style="border: none;"><span class="l" style="color: var(--text-primary); font-weight: 600;">Gross</span><span class="v" style="font-size: 22px; color: var(--green-400);">€240.00</span></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 9 · Publish success -->
+      <section class="frame" data-frame-id="9" data-frame-name="Publish success" data-frame-group="New listing">
+        <div class="frame-header"><span class="tag">Frame 9</span> Publish success · syncing state</div>
+        <div style="background: var(--bg-canvas); min-height: 900px; position: relative;">
+          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--green-400); font-family: var(--font-mono);">● PUBLISHED</div><div class="avatar">KK</div></div>
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 840px;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--green-950); border: 2px solid var(--green-500); display: flex; align-items: center; justify-content: center; font-size: 48px; color: var(--green-400); margin-bottom: 24px;">✓</div>
+            <h1 style="font-size: 32px; margin: 0 0 8px; font-weight: 700;">Listing published</h1>
+            <p style="color: var(--text-secondary); font-size: 14px; margin: 0 0 32px;">Syncing to 4 marketplaces now — typically 20–30 seconds.</p>
+            <div class="card" style="padding: 24px 28px; width: 480px;">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0;"><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span style="flex: 1; font-size: 12px;">VividSeats</span><span class="badge badge-active"><span class="live-dot"></span>Live</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0;"><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span style="flex: 1; font-size: 12px;">Ticombo</span><span class="badge badge-active"><span class="live-dot"></span>Live</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0;"><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span style="flex: 1; font-size: 12px;">HelloTickets</span><span class="badge badge-syncing">● Syncing</span></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0;"><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span><span style="flex: 1; font-size: 12px;">SeatGeek</span><span class="badge badge-syncing">● Syncing</span></div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 28px;">
+              <div data-goto="3" data-goto-label="Dashboard"><button class="btn btn-primary btn-lg">Back to listings</button></div>
+              <div data-goto="5" data-goto-label="Another listing"><button class="btn btn-secondary btn-lg">+ Create another</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 10 · Sales feed -->
+      <section class="frame" data-frame-id="10" data-frame-name="Sales feed" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 10</span> Sales feed · delivery SLA</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
+              <nav class="app-nav"><a data-goto="3" data-goto-label="Listings">Listings</a><a class="active">Sales</a><a data-goto="12" data-goto-label="Payouts">Payouts</a><a data-goto="14" data-goto-label="Settings">Settings</a></nav>
+            </div>
+            <div class="app-topbar-right"><div class="avatar">KK</div></div>
+          </div>
+          <div class="stats c4">
+            <div class="stat"><div class="stat-label">Sold today</div><div class="stat-value">8 <span class="stat-delta">+3</span></div></div>
+            <div class="stat"><div class="stat-label">Revenue (7d)</div><div class="stat-value">€14,218 <span class="stat-delta">+22%</span></div></div>
+            <div class="stat"><div class="stat-label">SLA hit rate</div><div class="stat-value">99.2%</div></div>
+            <div class="stat"><div class="stat-label">Pending delivery</div><div class="stat-value" style="color: var(--amber-400);">3</div></div>
+          </div>
+          <div class="toolbar"><div style="display: flex; gap: 6px;"><span class="chip active">All <span class="count">31</span></span><span class="chip">Pending <span class="count">3</span></span><span class="chip">Transit <span class="count">5</span></span><span class="chip">Delivered <span class="count">23</span></span></div></div>
+          <table>
+            <thead><tr><th>Event / Order</th><th>Sold on</th><th>Buyer</th><th>Price</th><th>Delivery</th><th>SLA</th><th>Sold at</th></tr></thead>
+            <tbody>
+              <tr data-goto="11" data-goto-label="Sale detail">
+                <td><div class="event-title">UEFA Champions League Final</div><div class="event-sub">Wembley · Cat 2 · 418 · 2×</div><div class="price-sub" style="margin-top: 4px;">ORD-0x4f82a</div></td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span></td>
+                <td class="num">#88021</td>
+                <td><div class="price-main" style="color: var(--green-400);">€1,780</div><div class="price-sub">-€213.60</div></td>
+                <td><span class="badge badge-pending">Pending</span></td>
+                <td><div class="sla sla-critical"><div class="sla-bar"><div class="sla-fill" style="width:12%"></div></div><span class="sla-text">00:28:14</span></div></td>
+                <td class="price-sub">14m</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Coldplay — Music of the Spheres</div><div class="event-sub">Wembley · S102 · E · 2×</div><div class="price-sub" style="margin-top: 4px;">ORD-0x7af3d</div></td>
+                <td><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span></td>
+                <td class="num">#441992</td>
+                <td><div class="price-main" style="color: var(--green-400);">€240.00</div><div class="price-sub">-€33.60</div></td>
+                <td><span class="badge badge-transit">In transit</span></td>
+                <td><div class="sla sla-ok"><div class="sla-bar"><div class="sla-fill" style="width:72%"></div></div><span class="sla-text">2d 14h</span></div></td>
+                <td class="price-sub">2h</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Arctic Monkeys</div><div class="event-sub">Milan · FP · 4×</div><div class="price-sub" style="margin-top: 4px;">ORD-0x2b18e</div></td>
+                <td><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span></td>
+                <td class="num">#77003</td>
+                <td><div class="price-main" style="color: var(--green-400);">€380.00</div><div class="price-sub">-€45.60</div></td>
+                <td><span class="badge badge-transit">In transit</span></td>
+                <td><div class="sla sla-warn"><div class="sla-bar"><div class="sla-fill" style="width:34%"></div></div><span class="sla-text">18h</span></div></td>
+                <td class="price-sub">4h</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Real Madrid vs Barcelona</div><div class="event-sub">Bernabéu · LAT · 132 · 2×</div><div class="price-sub" style="margin-top: 4px;">ORD-0xc19a4</div></td>
+                <td><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span></td>
+                <td class="num">#502881</td>
+                <td><div class="price-main" style="color: var(--green-400);">€1,360</div><div class="price-sub">-€136.00</div></td>
+                <td><span class="badge badge-delivered">Delivered</span></td>
+                <td><div class="sla sla-ok"><div class="sla-bar"><div class="sla-fill" style="width:100%"></div></div><span class="sla-text">✓ 3d early</span></div></td>
+                <td class="price-sub">1d</td>
+              </tr>
+              <tr>
+                <td><div class="event-title">Billie Eilish</div><div class="event-sub">London · FL3 · BB · 3×</div><div class="price-sub" style="margin-top: 4px;">ORD-0xe2c1b</div></td>
+                <td><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span></td>
+                <td class="num">#335201</td>
+                <td><div class="price-main" style="color: var(--green-400);">€555.00</div><div class="price-sub">-€77.70</div></td>
+                <td><span class="badge badge-delivered">Delivered</span></td>
+                <td><div class="sla sla-ok"><div class="sla-bar"><div class="sla-fill" style="width:100%"></div></div><span class="sla-text">✓ on time</span></div></td>
+                <td class="price-sub">28m</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FRAME 11 · Sale detail -->
+      <section class="frame" data-frame-id="11" data-frame-name="Sale detail" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 11</span> Sale detail · delivery workflow</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><nav class="app-nav"><a>Listings</a><a class="active">Sales</a><a>Payouts</a><a>Settings</a></nav></div><div class="app-topbar-right"><div class="avatar">KK</div></div></div>
+          <div style="padding: 24px; display: grid; grid-template-columns: 1fr 420px; gap: 24px;">
+            <div>
+              <div data-goto="10" data-goto-label="Back to sales" style="color: var(--text-secondary); font-size: 12px; margin-bottom: 16px; cursor: pointer;">← Back to sales</div>
+              <h1 class="page-h">UEFA Champions League Final</h1>
+              <p class="page-lede">Order <span class="num" style="color: var(--text-primary);">ORD-0x4f82a</span> · VIV-88021 · sold 14 min ago</p>
+              <div style="padding: 16px 20px; background: var(--red-950); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; align-items: center;">
+                <div style="font-size: 24px;">⚠</div>
+                <div><div style="font-weight: 600; color: var(--red-400); margin-bottom: 2px;">Delivery SLA critical · 28 min remaining</div><div style="font-size: 12px; color: var(--red-400); opacity: 0.8;">VividSeats requires delivery within 4h of sale. Upload tickets now.</div></div>
+              </div>
+              <div class="card" style="padding: 22px; margin-bottom: 16px;">
+                <div class="summary-title">Order</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Price</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px; color: var(--green-400);">€1,780</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Fee</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">€213.60</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Net</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">€1,566.40</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Payout</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; color: var(--purple-400);">Next Friday</div></div>
+                </div>
+              </div>
+              <div class="card" style="padding: 22px; margin-bottom: 16px;">
+                <div class="summary-title">Deliver tickets</div>
+                <div style="border: 2px dashed var(--border-default); border-radius: 8px; padding: 32px; text-align: center; color: var(--text-muted);">
+                  <div style="font-size: 32px; margin-bottom: 8px;">⬆</div>
+                  <div>Drag PDF here or <a style="color: var(--blue-400); cursor: pointer;">browse files</a></div>
+                  <div style="font-size: 11px; margin-top: 6px; font-family: var(--font-mono);">Mobile transfer instructions also accepted</div>
+                </div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div class="summary-title">Activity</div>
+                <div style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); line-height: 1.8;">
+                  <div>14:04:02 · Buyer #88021 purchased on VividSeats</div>
+                  <div>14:04:03 · Listing marked SOLD · unpublishing on TIC, HLT, SGK</div>
+                  <div>14:04:04 · TIC unpublished (1s)</div>
+                  <div>14:04:05 · HLT unpublished (2s)</div>
+                  <div>14:04:07 · SGK unpublished (4s)</div>
+                  <div>14:04:07 · Order created · delivery SLA 4h</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card" style="padding: 20px; margin-bottom: 12px;">
+                <div class="summary-title">Buyer</div>
+                <div class="p-row"><span class="l">ID</span><span class="v">#88021</span></div>
+                <div class="p-row"><span class="l">Marketplace</span><span class="v">VividSeats</span></div>
+                <div class="p-row"><span class="l">Contact</span><span class="v">via VividSeats</span></div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div class="summary-title">Quick actions</div>
+                <div style="display: grid; gap: 8px;">
+                  <button class="btn btn-primary">⬆ Upload tickets</button>
+                  <button class="btn btn-secondary">✉ Message buyer</button>
+                  <button class="btn btn-ghost">⚠ Report issue</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 12 · Payouts -->
+      <section class="frame" data-frame-id="12" data-frame-name="Payouts" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 12</span> Payouts · crypto + bank history</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><nav class="app-nav"><a data-goto="3" data-goto-label="Listings">Listings</a><a data-goto="10" data-goto-label="Sales">Sales</a><a class="active">Payouts</a><a data-goto="14" data-goto-label="Settings">Settings</a></nav></div><div class="app-topbar-right"><div class="avatar">KK</div></div></div>
+          <div class="page-container">
+            <h1 class="page-h">Payouts</h1>
+            <p class="page-lede">Weekly settlements. Bank on Thursday, crypto on Friday.</p>
+            <div class="balance-hero">
+              <div class="balance-card primary">
+                <div class="balance-label">Available balance</div>
+                <div class="balance-value">12,438.20<span class="balance-unit">USDC</span></div>
+                <div class="balance-sub">≈ €11,642.18 · Polygon</div>
+              </div>
+              <div class="balance-card"><div class="balance-label">Pending (hold)</div><div class="balance-value" style="font-size: 22px; color: var(--amber-400);">€3,420</div><div class="balance-sub">2 holds · 3–5d</div></div>
+              <div class="balance-card"><div class="balance-label">Paid (30d)</div><div class="balance-value" style="font-size: 22px;">€48,290</div><div class="balance-sub">12 payouts</div></div>
+            </div>
+            <div class="card" style="padding: 16px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; gap: 14px; align-items: center;">
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: var(--purple-950); border: 1px solid rgba(168,85,247,0.3); display: flex; align-items: center; justify-content: center; color: var(--purple-400);">◆</div>
+                <div><div style="font-weight: 600;">Next crypto payout: Friday 08:00 UTC</div><div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Auto-settles 12,438.20 USDC</div></div>
+              </div>
+              <div data-goto="13" data-goto-label="Withdraw modal"><button class="btn btn-secondary">Withdraw now</button></div>
+            </div>
+            <div class="card" style="overflow: hidden;">
+              <table>
+                <thead><tr><th>Settled</th><th>Amount</th><th>Method</th><th>Tx / Ref</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><div>Scheduled</div><div class="price-sub">2026-04-24 · 08:00 UTC</div></td><td><div class="price-main">12,438.20 USDC</div><div class="price-sub">≈ €11,642</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td class="price-sub">—</td><td><span class="badge badge-queued">Queued</span></td></tr>
+                  <tr><td><div>2026-04-18</div><div class="price-sub">Fri · 08:01 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">8,420.50 USDC</div><div class="price-sub">≈ €7,882</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td><span class="hash">0x7af3d9e2c19a...1d7f</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+                  <tr><td><div>2026-04-17</div><div class="price-sub">Thu · 11:00 CET</div></td><td><div class="price-main" style="color: var(--green-400);">€4,230.00</div><div class="price-sub">SEPA · IBAN HR•••3847</div></td><td><span class="token-pill" style="background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-default);">● SEPA</span></td><td><span class="hash">REF-20260417-HR-2118</span></td><td><span class="badge badge-confirmed">Settled</span></td></tr>
+                  <tr><td><div>2026-04-11</div><div class="price-sub">Fri · 08:00 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">5,210 USDC</div><div class="price-sub">≈ €4,875</div></td><td><span class="token-pill">● USDC · Base</span></td><td><span class="hash">0x2b18ef4a82d5...9b44</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+                  <tr><td><div>2026-04-04</div><div class="price-sub">Fri · 08:02 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">9,180.30 USDC</div><div class="price-sub">≈ €8,593</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td><span class="hash">0xc19a4f8b3c2e...5e8a</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 13 · Withdraw modal -->
+      <section class="frame" data-frame-id="13" data-frame-name="Withdraw modal" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 13</span> Withdrawal confirmation modal</div>
+        <div style="background: var(--bg-canvas); min-height: 900px; position: relative;">
+          <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><nav class="app-nav"><a>Listings</a><a>Sales</a><a class="active">Payouts</a><a>Settings</a></nav></div><div class="app-topbar-right"><div class="avatar">KK</div></div></div>
+          <div class="page-container" style="opacity: 0.3; pointer-events: none;">
+            <h1 class="page-h">Payouts</h1>
+            <p class="page-lede">Weekly settlements.</p>
+            <div class="balance-hero"><div class="balance-card primary"><div class="balance-label">Available</div><div class="balance-value">12,438.20<span class="balance-unit">USDC</span></div></div><div class="balance-card"><div class="balance-label">Pending</div><div class="balance-value" style="font-size: 22px;">€3,420</div></div><div class="balance-card"><div class="balance-label">Paid</div><div class="balance-value" style="font-size: 22px;">€48,290</div></div></div>
+          </div>
+          <div class="modal-overlay">
+            <div class="modal">
+              <h2>Withdraw now</h2>
+              <p>Send <strong style="color: var(--text-primary); font-family: var(--font-mono);">12,438.20 USDC</strong> to your wallet on Polygon. On-chain fee is paid by TicketSync.</p>
+              <div class="card" style="padding: 16px; margin-bottom: 16px;">
+                <div class="p-row"><span class="l">From</span><span class="v">Platform custodial account</span></div>
+                <div class="p-row"><span class="l">To wallet</span><span class="v" style="color: var(--cyan-400);">0x4b8f...2c19</span></div>
+                <div class="p-row"><span class="l">Network</span><span class="v">Polygon mainnet</span></div>
+                <div class="p-row"><span class="l">Token</span><span class="v">USDC</span></div>
+                <div class="p-row"><span class="l" style="color: var(--text-primary); font-weight: 600;">Amount</span><span class="v" style="font-size: 16px; color: var(--green-400);">12,438.20 USDC</span></div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <div data-goto="12" data-goto-label="Cancel" style="flex: 1;"><button class="btn btn-secondary" style="width: 100%;">Cancel</button></div>
+                <div data-goto="12" data-goto-label="Confirm & send" style="flex: 1;"><button class="btn btn-success" style="width: 100%;">Confirm & send</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 14 · Settings -->
+      <section class="frame" data-frame-id="14" data-frame-name="Settings" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 14</span> Settings · profile + wallet</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><nav class="app-nav"><a data-goto="3" data-goto-label="Listings">Listings</a><a data-goto="10" data-goto-label="Sales">Sales</a><a data-goto="12" data-goto-label="Payouts">Payouts</a><a class="active">Settings</a></nav></div><div class="app-topbar-right"><div class="avatar">KK</div></div></div>
+          <div class="page-container">
+            <h1 class="page-h">Settings</h1>
+            <p class="page-lede">Account, payouts, marketplaces, notifications.</p>
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 32px;">
+              <nav style="display: flex; flex-direction: column; gap: 2px;">
+                <div style="padding: 8px 12px; border-radius: 6px; background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; font-weight: 500;">Profile</div>
+                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Payout accounts</div>
+                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Marketplaces</div>
+                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Notifications</div>
+                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">API keys</div>
+                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Team</div>
+              </nav>
+              <div>
+                <div class="card" style="padding: 24px; margin-bottom: 16px;">
+                  <div class="summary-title">Account</div>
+                  <div class="grid-2">
+                    <div class="field"><label class="label-txt">Business name</label><input class="input" value="Karlo Tickets d.o.o."></div>
+                    <div class="field"><label class="label-txt">Contact email</label><input class="input" value="contact@karloknezic.com"></div>
+                    <div class="field"><label class="label-txt">Country</label><input class="input" value="Croatia (HR)"></div>
+                    <div class="field"><label class="label-txt">Account status</label><div style="padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 6px;"><span class="badge badge-active">● Active</span></div></div>
+                  </div>
+                </div>
+                <div class="card" style="padding: 24px; margin-bottom: 16px;">
+                  <div class="summary-title">Crypto payout wallet</div>
+                  <div class="field"><label class="label-txt">Wallet address (USDC · Polygon)</label><input class="input num-input" value="0x4b8f9e2a7cd145a9e3f7c1b2d4e8f291a3c5b7d9...2c19"></div>
+                  <div style="display: flex; gap: 10px;"><button class="btn btn-secondary btn-sm">Verify signature</button><button class="btn btn-ghost btn-sm">Change wallet</button></div>
+                </div>
+                <div class="card" style="padding: 24px;">
+                  <div class="summary-title">SEPA bank (secondary)</div>
+                  <div class="field"><label class="label-txt">IBAN</label><input class="input num-input" value="HR12 2340 0091 1111 1111 1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 15 · Admin · Disputes queue -->
+      <section class="frame" data-frame-id="15" data-frame-name="Admin · Disputes" data-frame-group="Admin">
+        <div class="frame-header"><span class="tag">Frame 15</span> Admin · dispute queue</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark admin"></span> TicketSync</div><span class="admin-tag">ADMIN</span><nav class="app-nav"><a class="active">Disputes</a><a>Ledger</a><a>Reconciliation</a><a>Sellers</a></nav></div><div class="app-topbar-right"><div data-goto="3" data-goto-label="Exit admin"><button class="btn btn-secondary btn-sm">↩ Exit admin</button></div></div></div>
+          <div class="admin-shell">
+            <aside class="queue">
+              <div class="queue-head"><div class="summary-title">Open disputes</div><div class="queue-count">7</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">Oldest: 1d 4h · SLA 48h</div></div>
+              <div style="padding: 10px 14px; display: flex; gap: 4px;"><span class="chip active">Open</span><span class="chip">Escalated</span><span class="chip">Resolved</span></div>
+              <div class="q-row selected" data-goto="16" data-goto-label="Dispute detail"><div class="q-row-top"><span class="q-name">Ticket never delivered</span><span class="q-ago">1d 4h</span></div><div class="q-meta"><span class="q-id">DIS-0x7af3d</span><span class="q-flag q-flag-hi">HIGH</span><span style="color: var(--text-muted);">€1,780 · VIV</span></div></div>
+              <div class="q-row"><div class="q-row-top"><span class="q-name">Wrong seat number</span><span class="q-ago">18h</span></div><div class="q-meta"><span class="q-id">DIS-0x2b18e</span><span class="q-flag q-flag-md">MID</span><span style="color: var(--text-muted);">€380 · TIC</span></div></div>
+              <div class="q-row"><div class="q-row-top"><span class="q-name">Duplicate sale (double-book)</span><span class="q-ago">12h</span></div><div class="q-meta"><span class="q-id">DIS-0xc19a4</span><span class="q-flag q-flag-hi">HIGH</span><span style="color: var(--text-muted);">€1,360 · HLT+SGK</span></div></div>
+              <div class="q-row"><div class="q-row-top"><span class="q-name">Buyer requests refund</span><span class="q-ago">6h</span></div><div class="q-meta"><span class="q-id">DIS-0xe2c1b</span><span class="q-flag q-flag-lo">LOW</span><span style="color: var(--text-muted);">€555 · HLT</span></div></div>
+              <div class="q-row"><div class="q-row-top"><span class="q-name">Seller claims payout not received</span><span class="q-ago">4h</span></div><div class="q-meta"><span class="q-id">DIS-0x9b44c</span><span class="q-flag q-flag-md">MID</span><span style="color: var(--text-muted);">8,420 USDC</span></div></div>
+              <div class="q-row"><div class="q-row-top"><span class="q-name">Event cancelled by venue</span><span class="q-ago">2h</span></div><div class="q-meta"><span class="q-id">DIS-0x5e8a1</span><span class="q-flag q-flag-hi">HIGH</span><span style="color: var(--text-muted);">3 orders affected</span></div></div>
+              <div class="q-row"><div class="q-row-top"><span class="q-name">Chargeback filed</span><span class="q-ago">32m</span></div><div class="q-meta"><span class="q-id">DIS-0x1d7f3</span><span class="q-flag q-flag-hi">HIGH</span><span style="color: var(--text-muted);">€640 · SGK</span></div></div>
+            </aside>
+            <section class="admin-viewer">
+              <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                <div style="width: 48px; height: 48px; border-radius: 10px; background: var(--red-950); border: 1px solid rgba(239,68,68,0.3); display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--red-400);">!</div>
+                <div><div style="font-weight: 600; font-size: 18px;">Ticket never delivered</div><div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">DIS-0x7af3d · opened 1d 4h ago · SLA 44h remaining</div></div>
+              </div>
+              <div class="card" style="padding: 20px; margin-bottom: 14px;">
+                <div class="summary-title">Order context</div>
+                <div class="p-row"><span class="l">Event</span><span class="v">UEFA Champions League Final</span></div>
+                <div class="p-row"><span class="l">Seats</span><span class="v">Wembley · Cat 2 · 418 · 2×</span></div>
+                <div class="p-row"><span class="l">Order</span><span class="v">ORD-0x4f82a</span></div>
+                <div class="p-row"><span class="l">Sold on</span><span class="v"><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> · ID 88021</span></div>
+                <div class="p-row"><span class="l">Amount</span><span class="v" style="color: var(--red-400);">€1,780.00 at risk</span></div>
+                <div class="p-row"><span class="l">Seller</span><span class="v">Karlo Tickets d.o.o.</span></div>
+                <div class="p-row"><span class="l">Buyer</span><span class="v">#88021 via VividSeats</span></div>
+              </div>
+              <div class="card" style="padding: 20px; margin-bottom: 14px;">
+                <div class="summary-title">Buyer message</div>
+                <div style="padding: 14px; background: var(--bg-canvas); border-radius: 6px; font-size: 13px; line-height: 1.6; color: var(--text-primary);">"Match was yesterday. I never received the tickets. I'm requesting a full refund. I have screenshots of the messaging that I was told 'tickets would be transferred 3h before kickoff' and nothing arrived."</div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div class="summary-title">Seller response</div>
+                <div style="padding: 14px; background: var(--bg-canvas); border-radius: 6px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); font-style: italic;">No response yet — seller notified 22h ago. Auto-escalation in 2h.</div>
+              </div>
+            </section>
+            <aside class="admin-panel">
+              <div class="p-section"><div class="p-title">Evidence</div>
+                <div class="verify-row"><span class="check check-warn">!</span><span>No delivery confirmation</span></div>
+                <div class="verify-row"><span class="check check-ok">✓</span><span>Buyer message (14:22 match day)</span></div>
+                <div class="verify-row"><span class="check check-ok">✓</span><span>2 screenshots attached</span></div>
+                <div class="verify-row"><span class="check check-warn">!</span><span>Seller has not responded</span></div>
+                <div class="verify-row"><span class="check check-ok">✓</span><span>No prior disputes from this seller</span></div>
+              </div>
+              <div class="p-section"><div class="p-title">Financial impact</div>
+                <div class="p-row"><span class="l">Order</span><span class="v">€1,780.00</span></div>
+                <div class="p-row"><span class="l">Seller held</span><span class="v">€1,566.40</span></div>
+                <div class="p-row"><span class="l">Platform fee</span><span class="v">€213.60</span></div>
+                <div class="p-row"><span class="l">VIV chargeback risk</span><span class="v" style="color: var(--red-400);">100%</span></div>
+              </div>
+              <div class="p-section"><div class="p-title">Admin notes</div><textarea class="input" style="min-height: 70px;" placeholder="Visible in audit log."></textarea></div>
+              <div class="decision-actions">
+                <div data-goto="16" data-goto-label="Resolved" style="display: contents;"><button class="btn btn-success">✓ Refund buyer</button></div>
+                <button class="btn btn-danger">✕ Reject claim</button>
+                <button class="btn btn-secondary" style="grid-column: span 2;">Escalate to VIV</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 16 · Dispute resolved confirmation -->
+      <section class="frame" data-frame-id="16" data-frame-name="Admin · Dispute resolved" data-frame-group="Admin">
+        <div class="frame-header"><span class="tag">Frame 16</span> Admin · dispute resolved confirmation</div>
+        <div style="background: var(--bg-canvas); min-height: 900px; position: relative;">
+          <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark admin"></span> TicketSync</div><span class="admin-tag">ADMIN</span><nav class="app-nav"><a class="active">Disputes</a><a>Ledger</a><a>Reconciliation</a><a>Sellers</a></nav></div><div class="app-topbar-right"><div data-goto="3" data-goto-label="Exit admin"><button class="btn btn-secondary btn-sm">↩ Exit admin</button></div></div></div>
+          <div class="modal-overlay">
+            <div class="modal">
+              <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--green-950); border: 2px solid var(--green-500); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: var(--green-400); font-size: 36px;">✓</div>
+              <h2 style="text-align: center;">Dispute resolved</h2>
+              <p style="text-align: center;">Buyer #88021 refunded €1,780.00 · €1,566.40 debited from seller balance · ledger updated.</p>
+              <div class="card" style="padding: 16px; margin-bottom: 16px;">
+                <div class="p-row"><span class="l">Dispute</span><span class="v">DIS-0x7af3d</span></div>
+                <div class="p-row"><span class="l">Decision</span><span class="v" style="color: var(--green-400);">REFUND BUYER</span></div>
+                <div class="p-row"><span class="l">Buyer refund</span><span class="v" style="color: var(--red-400);">-€1,780.00</span></div>
+                <div class="p-row"><span class="l">Seller debit</span><span class="v" style="color: var(--red-400);">-€1,566.40</span></div>
+                <div class="p-row"><span class="l">Platform fee reversal</span><span class="v" style="color: var(--red-400);">-€213.60</span></div>
+                <div class="p-row"><span class="l">Operator</span><span class="v">karlo@ticketsync</span></div>
+                <div class="p-row"><span class="l">Audit ID</span><span class="v" style="color: var(--cyan-400);">AUD-0x7af3d9</span></div>
+              </div>
+              <div data-goto="15" data-goto-label="Back to queue"><button class="btn btn-primary btn-lg" style="width: 100%;">Next dispute →</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- RIGHT SIDEBAR: comments -->
+  <aside class="proto-comments">
+    <div class="comments-head">
+      <div class="comments-title">Your comments</div>
+      <div class="comments-count" id="comments-count">0</div>
+    </div>
+    <div class="comments-body" id="comments-body">
+      <div class="comment-empty">No comments yet.<br><br>Press <b>C</b> to enter comment mode,<br>then click anywhere on a frame to drop a pin.</div>
+    </div>
+    <div class="comments-footer">
+      <button class="proto-btn" onclick="exportNotes()">Export ↓</button>
+      <button class="proto-btn" onclick="clearNotes()" style="color: var(--red-400);">Clear all</button>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+/* ============================================================
+   PROTOTYPE LOGIC
+   ============================================================ */
+const frames = Array.from(document.querySelectorAll('.frame'));
+let current = 1;
+const total = frames.length;
+let showHotspots = false;
+let commentMode = false;
+
+const LS_KEY = 'ticketsync_proto_comments';
+let comments = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+
+function goTo(n) {
+  n = Math.max(1, Math.min(total, parseInt(n)));
+  current = n;
+  frames.forEach(f => {
+    f.classList.toggle('active', +f.dataset.frameId === n);
+  });
+  const f = frames[n - 1];
+  document.getElementById('frame-current').textContent = n;
+  document.getElementById('frame-name').textContent = f.dataset.frameName;
+  renderFrameList();
+  renderPinsOnCurrentFrame();
+  document.getElementById('canvas').scrollTo({ top: 0, behavior: 'smooth' });
+}
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+function renderFrameList() {
+  const groups = {};
+  frames.forEach(f => {
+    const g = f.dataset.frameGroup || 'Other';
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(f);
+  });
+  const list = document.getElementById('frame-list');
+  list.innerHTML = Object.entries(groups).map(([gname, gframes]) => `
+    <div class="proto-group">
+      <div class="proto-group-label">${gname}</div>
+      ${gframes.map(f => {
+        const n = +f.dataset.frameId;
+        const active = n === current;
+        return `<div class="frame-list-item ${active?'active':''}" onclick="goTo(${n})">
+          <span class="frame-list-num">${n.toString().padStart(2,'0')}</span>
+          <span>${f.dataset.frameName}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+  document.getElementById('frame-total').textContent = total;
+}
+
+function toggleHotspots() {
+  showHotspots = !showHotspots;
+  document.body.classList.toggle('show-hotspots', showHotspots);
+  document.getElementById('btn-hotspots').classList.toggle('active', showHotspots);
+}
+
+function toggleCommentMode() {
+  commentMode = !commentMode;
+  document.body.classList.toggle('comment-mode', commentMode);
+  document.getElementById('btn-comments').classList.toggle('active', commentMode);
+}
+
+/* Hotspot navigation */
+document.addEventListener('click', e => {
+  const gotoEl = e.target.closest('[data-goto]');
+  if (!gotoEl) return;
+  if (commentMode) return; // comment mode overrides
+  e.preventDefault(); e.stopPropagation();
+  const target = gotoEl.dataset.goto;
+  goTo(target);
+});
+
+/* Also label hotspots */
+document.querySelectorAll('[data-goto]').forEach(el => {
+  if (!el.dataset.gotoLabel) el.dataset.gotoLabel = `F${el.dataset.goto}`;
+});
+
+/* Comment placement */
+document.getElementById('canvas').addEventListener('click', e => {
+  if (!commentMode) return;
+  const frame = e.target.closest('.frame.active');
+  if (!frame) return;
+  const rect = frame.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const id = Date.now();
+  const comment = { id, frameId: current, frameName: frame.dataset.frameName, x, y, text: '', ts: new Date().toISOString() };
+  comments.push(comment);
+  saveComments();
+  renderPinsOnCurrentFrame();
+  renderCommentsList();
+  /* auto-open the new pin for typing */
+  setTimeout(() => {
+    const pin = document.querySelector(`[data-pin-id="${id}"]`);
+    if (pin) { pin.classList.add('open'); pin.querySelector('textarea').focus(); }
+  }, 50);
+});
+
+function renderPinsOnCurrentFrame() {
+  // remove existing pins
+  document.querySelectorAll('.pin').forEach(p => p.remove());
+  const frame = frames[current - 1];
+  const frameComments = comments.filter(c => c.frameId === current);
+  frameComments.forEach((c, idx) => {
+    const pin = document.createElement('div');
+    pin.className = 'pin';
+    pin.dataset.pinId = c.id;
+    pin.style.left = c.x + 'px';
+    pin.style.top = c.y + 'px';
+    pin.innerHTML = `<span>${idx + 1}</span>
+      <div class="pin-popover" onclick="event.stopPropagation()">
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px; font-family: var(--font-mono);">Frame ${c.frameId} · Note #${idx + 1}</div>
+        <textarea class="pin-textarea" placeholder="Što bi želio promijeniti ovdje? Piši na HR ili EN.">${c.text || ''}</textarea>
+        <div class="pin-actions">
+          <button class="proto-btn" style="color: var(--red-400); font-size: 11px;" onclick="deleteComment(${c.id})">Delete</button>
+          <button class="proto-btn active" style="font-size: 11px;" onclick="saveComment(${c.id}, this)">Save</button>
+        </div>
+      </div>`;
+    pin.addEventListener('click', e => {
+      e.stopPropagation();
+      document.querySelectorAll('.pin').forEach(p => p.classList.remove('open'));
+      pin.classList.add('open');
+      pin.querySelector('textarea').focus();
+    });
+    frame.appendChild(pin);
+  });
+}
+
+function saveComment(id, btn) {
+  const pin = btn.closest('.pin');
+  const text = pin.querySelector('textarea').value.trim();
+  const c = comments.find(x => x.id === id);
+  if (c) c.text = text;
+  saveComments();
+  renderCommentsList();
+  pin.classList.remove('open');
+}
+
+function deleteComment(id) {
+  comments = comments.filter(c => c.id !== id);
+  saveComments();
+  renderPinsOnCurrentFrame();
+  renderCommentsList();
+}
+
+function saveComments() {
+  localStorage.setItem(LS_KEY, JSON.stringify(comments));
+  document.getElementById('comments-count').textContent = comments.filter(c => c.text).length;
+}
+
+function renderCommentsList() {
+  const body = document.getElementById('comments-body');
+  const valid = comments.filter(c => c.text);
+  if (valid.length === 0) {
+    body.innerHTML = `<div class="comment-empty">No comments yet.<br><br>Press <b>C</b> to enter comment mode,<br>then click on a frame to drop a pin.</div>`;
+    document.getElementById('comments-count').textContent = 0;
+    return;
+  }
+  body.innerHTML = valid.slice().reverse().map((c, revIdx) => {
+    const pinIdxInFrame = comments.filter(x => x.frameId === c.frameId).findIndex(x => x.id === c.id) + 1;
+    return `<div class="comment-item" onclick="goTo(${c.frameId})">
+      <div class="comment-item-head">
+        <span class="comment-pin-num">${pinIdxInFrame}</span>
+        <span class="comment-frame">Frame ${c.frameId} · ${c.frameName.replace(/</g,'&lt;')}</span>
+        <span class="comment-time">${new Date(c.ts).toLocaleString()}</span>
+      </div>
+      <div class="comment-text">${c.text.replace(/</g,'&lt;')}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('comments-count').textContent = valid.length;
+}
+
+function exportNotes() {
+  const valid = comments.filter(c => c.text);
+  const byFrame = {};
+  valid.forEach(c => {
+    if (!byFrame[c.frameId]) byFrame[c.frameId] = { name: c.frameName, notes: [] };
+    byFrame[c.frameId].notes.push(c);
+  });
+  let md = `# TicketSync design prototype — review notes\n\nDate: ${new Date().toLocaleString()}\nTotal notes: ${valid.length}\n\n`;
+  Object.entries(byFrame).sort((a,b) => +a[0]-+b[0]).forEach(([fid, obj]) => {
+    md += `\n## Frame ${fid} · ${obj.name}\n\n`;
+    obj.notes.forEach((n, i) => {
+      md += `**Pin ${i+1}** (x:${Math.round(n.x)}, y:${Math.round(n.y)}) · ${new Date(n.ts).toLocaleString()}\n\n${n.text}\n\n---\n\n`;
+    });
+  });
+  if (valid.length === 0) md += '\n_No notes._\n';
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ticketsync-design-notes-${new Date().toISOString().slice(0,10)}.md`;
+  a.click();
+}
+
+function clearNotes() {
+  if (!confirm('Brisati sve komentare?')) return;
+  comments = [];
+  saveComments();
+  renderPinsOnCurrentFrame();
+  renderCommentsList();
+}
+
+/* Keyboard */
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') next();
+  if (e.key === 'ArrowLeft') prev();
+  if (e.key === 'h' || e.key === 'H') toggleHotspots();
+  if (e.key === 'c' || e.key === 'C') toggleCommentMode();
+  if (/^\d$/.test(e.key)) goTo(parseInt(e.key));
+});
+
+/* Boot */
+renderFrameList();
+goTo(1);
+renderCommentsList();
+</script>
+
+</body>
+</html>
