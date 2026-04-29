@@ -125,7 +125,10 @@ body.comment-mode .frame { cursor: crosshair; }
 .badge-confirmed { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
 .badge-queued { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
 
-.mkt-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; font-size: 10px; font-weight: 600; border-radius: 3px; font-family: var(--font-mono); letter-spacing: 0.03em; margin-right: 3px; }
+.mkt-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; font-size: 10px; font-weight: 600; border-radius: 3px; font-family: var(--font-mono); letter-spacing: 0.03em; margin-right: 3px; cursor: pointer; transition: filter 120ms, transform 120ms; }
+.mkt-badge:hover { filter: brightness(1.4); transform: translateY(-1px); }
+.mkt-badge::after { content: '↗'; opacity: 0; margin-left: 2px; font-size: 9px; transition: opacity 120ms; }
+.mkt-badge:hover::after { opacity: 0.6; }
 .mkt-dot { width: 6px; height: 6px; border-radius: 50%; }
 .mkt-viv-bg { background: rgba(240,140,0,0.12); color: var(--mkt-viv); border: 1px solid rgba(240,140,0,0.25); }
 .mkt-tic-bg { background: rgba(16,185,129,0.12); color: var(--mkt-tic); border: 1px solid rgba(16,185,129,0.25); }
@@ -380,6 +383,7 @@ body.show-hotspots .canvas-help { display: none; }
             </div>
             <div class="app-topbar-right">
               <div class="tx-ticker"><span class="dot"></span><span>4/4 MARKETS · LIVE</span></div>
+              <div data-goto="17" data-goto-label="Analytics"><button class="btn btn-secondary btn-sm" title="View analytics">📊 Analytics</button></div>
               <div data-goto="5" data-goto-label="New listing wizard"><button class="btn btn-primary btn-sm">+ New listing</button></div>
               <div data-goto="15" data-goto-label="Admin disputes"><button class="btn btn-ghost btn-sm" title="Admin mode">⚙</button></div>
               <div class="avatar">KK</div>
@@ -592,23 +596,64 @@ body.show-hotspots .canvas-help { display: none; }
             </aside>
             <main class="wizard-main">
               <h1 class="page-h">Seats & price</h1>
-              <p class="page-lede">Where the seats are and what you're charging.</p>
-              <div class="grid-3"><div class="field"><label class="label-txt">Section</label><input class="input" value="102"></div><div class="field"><label class="label-txt">Row</label><input class="input" value="E"></div><div class="field"><label class="label-txt">Seats</label><input class="input num-input" value="14, 15"></div></div>
-              <div class="grid-2"><div class="field"><label class="label-txt">Qty</label><input class="input num-input" value="2"></div><div class="field"><label class="label-txt">Split</label><select class="select"><option>Pairs only</option></select></div></div>
-              <div class="grid-2"><div class="field"><label class="label-txt">Price / ea (EUR)</label><input class="input num-input" value="120.00"></div><div class="field"><label class="label-txt">Face (EUR)</label><input class="input num-input" value="85.00"></div></div>
-              <div class="field"><label class="label-txt">Delivery</label><select class="select"><option>Mobile transfer</option></select></div>
+              <p class="page-lede">Where the seats are, your cost, and the price you want. We compute everything else.</p>
+
+              <div class="grid-3">
+                <div class="field"><label class="label-txt">Section</label><input class="input" value="102"></div>
+                <div class="field"><label class="label-txt">Row</label><input class="input" value="E"></div>
+                <div class="field"><label class="label-txt">Seat from</label><input class="input num-input" value="14"><div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Auto-fills 14, 15 (qty 2)</div></div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field"><label class="label-txt">Quantity</label><input class="input num-input" value="2"></div>
+                <div class="field"><label class="label-txt">Split rule</label><select class="select"><option>Pairs only</option><option>Any split</option><option>Avoid singles</option></select></div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field"><label class="label-txt">Cost / ea (EUR)</label><input class="input num-input" value="100.00"><div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">What you paid</div></div>
+                <div class="field"><label class="label-txt">Price / ea (EUR)</label><input class="input num-input" value="120.00"><div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Your asking price</div></div>
+                <div class="field"><label class="label-txt">Face value (EUR)</label><input class="input num-input" value="85.00"><div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Required by markets</div></div>
+              </div>
+
+              <div class="field">
+                <label class="label-txt">Delivery method</label>
+                <select class="select"><option>Mobile transfer (Ticketmaster / AXS)</option><option>PDF e-ticket</option><option>Physical / courier</option></select>
+              </div>
+
+              <div class="field">
+                <label class="label-txt">Restrictions (optional)</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 6px; min-height: 42px; align-items: center;">
+                  <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); border-radius: 999px; font-size: 11px; font-weight: 500;">21+ only <span style="cursor: pointer; opacity: 0.6;">✕</span></span>
+                  <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); border-radius: 999px; font-size: 11px; font-weight: 500;">Mobile entry only <span style="cursor: pointer; opacity: 0.6;">✕</span></span>
+                  <input type="text" placeholder="+ Add restriction…" style="background: transparent; border: none; color: var(--text-secondary); font-size: 12px; outline: none; flex: 1; min-width: 140px;">
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Common: Wheelchair accessible · Will-call required · Re-entry not permitted · Obstructed view · Side stage · Print-at-home only</div>
+              </div>
+
+              <div class="field" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 6px;">
+                <div>
+                  <div style="font-weight: 500; font-size: 13px;">Publish immediately</div>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Off → save as draft, publish manually later from dashboard</div>
+                </div>
+                <div class="switch on"></div>
+              </div>
+
               <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
                 <div data-goto="5" data-goto-label="Step 1"><button class="btn btn-secondary">← Back</button></div>
                 <div data-goto="7" data-goto-label="Step 3"><button class="btn btn-primary">Continue →</button></div>
               </div>
             </main>
             <aside class="wizard-summary">
-              <div class="summary-title">Listing</div>
+              <div class="summary-title">Live preview</div>
               <div class="summary-row"><span class="l">Event</span><span class="v">Coldplay</span></div>
-              <div class="summary-row"><span class="l">Section / Row</span><span class="v">S102 · E</span></div>
+              <div class="summary-row"><span class="l">Section · Row</span><span class="v">S102 · E</span></div>
+              <div class="summary-row"><span class="l">Seats</span><span class="v">14, 15</span></div>
               <div class="summary-row"><span class="l">Qty</span><span class="v">2×</span></div>
+              <div class="summary-row"><span class="l">Cost / ea</span><span class="v">€100.00</span></div>
               <div class="summary-row"><span class="l">Price / ea</span><span class="v">€120.00</span></div>
-              <div class="summary-row"><span class="l" style="color: var(--text-primary); font-weight: 600;">Your payout</span><span class="v" style="font-size: 18px; color: var(--green-400);">€240.00</span></div>
+              <div class="summary-row"><span class="l">Total cost</span><span class="v" style="color: var(--text-secondary);">€200.00</span></div>
+              <div class="summary-row"><span class="l">Total price</span><span class="v">€240.00</span></div>
+              <div class="summary-row" style="border: none;"><span class="l" style="color: var(--text-primary); font-weight: 600;">Potential profit</span><span class="v" style="font-size: 18px; color: var(--green-400);">+€40.00</span></div>
               <div class="info-box"><strong>How syndication works</strong>First sale wins — others unpublish within 10s.</div>
             </aside>
           </div>
@@ -667,23 +712,22 @@ body.show-hotspots .canvas-help { display: none; }
             </aside>
             <main class="wizard-main">
               <h1 class="page-h">Review & sync</h1>
-              <p class="page-lede">Final check. Publishing enqueues sync jobs.</p>
-              <div class="card" style="padding: 22px; margin-bottom: 16px;">
-                <div class="summary-title">Event</div>
-                <div style="font-weight: 600; font-size: 15px; margin-bottom: 4px;">Coldplay — Music of the Spheres</div>
-                <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-07-04 · 19:30</div>
-              </div>
-              <div class="card" style="padding: 22px; margin-bottom: 16px;">
-                <div class="summary-title">Seats & price</div>
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Section</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px;">S102</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Row</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px;">E</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Qty</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px;">2×</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Price / ea</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 15px; color: var(--green-400);">€120.00</div></div>
+              <p class="page-lede">Confirm everything below. After publishing, the listing goes live within 30 seconds.</p>
+
+              <!-- 1. Event Information -->
+              <div class="card" style="padding: 22px; margin-bottom: 14px;">
+                <div class="summary-title">Event Information</div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Artist / Performer</div><div style="font-weight: 600; font-size: 14px; margin-top: 2px;">Coldplay</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Event name</div><div style="font-weight: 600; font-size: 14px; margin-top: 2px;">Music of the Spheres Tour</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Date & time</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">2026-07-04 · 19:30</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Venue</div><div style="font-weight: 600; font-size: 14px; margin-top: 2px;">Wembley Stadium · London</div></div>
                 </div>
               </div>
-              <div class="card" style="padding: 22px; margin-bottom: 16px;">
-                <div class="summary-title">Marketplaces (4)</div>
+
+              <!-- 2. Marketplaces -->
+              <div class="card" style="padding: 22px; margin-bottom: 14px;">
+                <div class="summary-title">Listing on 4 marketplaces</div>
                 <div>
                   <span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span>
                   <span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span>
@@ -691,10 +735,82 @@ body.show-hotspots .canvas-help { display: none; }
                   <span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span>
                 </div>
               </div>
-              <div class="info-box"><strong>Ready to sync</strong>Total potential payout €240.00 before fees. Goes live on 4 marketplaces within 30s.</div>
+
+              <!-- 3. Ticket Details -->
+              <div class="card" style="padding: 22px; margin-bottom: 14px;">
+                <div class="summary-title">Ticket Details</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px;">
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Section</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">S102</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Row</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">E</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Seat from / to</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">14 → 15</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Quantity</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">2×</div></div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Split rule</div><div style="font-weight: 500; font-size: 13px; margin-top: 2px;">Pairs only</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Delivery</div><div style="font-weight: 500; font-size: 13px; margin-top: 2px;">Mobile transfer</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Publish status</div><div style="font-weight: 500; font-size: 13px; margin-top: 2px; color: var(--green-400);">Publish immediately</div></div>
+                </div>
+                <div style="margin-top: 14px;">
+                  <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 6px;">Restrictions</div>
+                  <span style="display: inline-block; padding: 2px 8px; background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); border-radius: 999px; font-size: 11px; margin-right: 4px;">21+ only</span>
+                  <span style="display: inline-block; padding: 2px 8px; background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); border-radius: 999px; font-size: 11px;">Mobile entry only</span>
+                </div>
+              </div>
+
+              <!-- 4. Pricing Summary (we-list style) -->
+              <div class="card" style="padding: 22px; margin-bottom: 14px;">
+                <div class="summary-title" style="margin-bottom: 14px;">💰 Pricing Summary</div>
+                <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+                  <thead>
+                    <tr style="border-bottom: 1px solid var(--border-default);">
+                      <th style="text-align: left; padding: 8px 0; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">Item</th>
+                      <th style="text-align: right; padding: 8px 0; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">All Tickets (2)</th>
+                      <th style="text-align: right; padding: 8px 0; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">Per Ticket</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 10px 0; color: var(--text-secondary);">Listing Price on Platforms</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€263.04 – €271.50</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€131.52 – €135.75</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 10px 0; color: var(--text-secondary);">Potential Sale Total</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€240.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€120.00</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 10px 0; color: var(--text-secondary);">Potential Payout</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500; color: var(--green-400);">€216.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500; color: var(--green-400);">€108.00</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 10px 0; color: var(--text-secondary);">Cost</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">€200.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">€100.00</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 10px 0; font-weight: 600;">Potential Profit</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">+€16.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">+€8.00</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 10px 0; font-weight: 600;">Potential ROI</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">8.00%</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">8.00%</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="margin-top: 12px; padding: 10px 12px; background: var(--bg-canvas); border-radius: 6px; font-size: 11px; color: var(--text-muted); font-style: italic;">
+                  Displayed payout is for bank transfers (SEPA). Crypto (USDC) payout has an extra 5% deduction.
+                </div>
+              </div>
+
+              <div class="info-box"><strong>Ready to publish</strong>Listing will be created and synced to 4 marketplaces. First buyer wins — others auto-unpublish within 10s.</div>
+
               <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
                 <div data-goto="7" data-goto-label="Step 3"><button class="btn btn-secondary">← Back</button></div>
-                <div data-goto="9" data-goto-label="Success"><button class="btn btn-success btn-lg">Publish & sync 4 marketplaces →</button></div>
+                <div data-goto="9" data-goto-label="Success"><button class="btn btn-success btn-lg">Create listing →</button></div>
               </div>
             </main>
             <aside class="wizard-summary">
@@ -896,10 +1012,10 @@ body.show-hotspots .canvas-help { display: none; }
                 <thead><tr><th>Settled</th><th>Amount</th><th>Method</th><th>Tx / Ref</th><th>Status</th></tr></thead>
                 <tbody>
                   <tr><td><div>Scheduled</div><div class="price-sub">2026-04-24 · 08:00 UTC</div></td><td><div class="price-main">12,438.20 USDC</div><div class="price-sub">≈ €11,642</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td class="price-sub">—</td><td><span class="badge badge-queued">Queued</span></td></tr>
-                  <tr><td><div>2026-04-18</div><div class="price-sub">Fri · 08:01 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">8,420.50 USDC</div><div class="price-sub">≈ €7,882</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td><span class="hash">0x7af3d9e2c19a...1d7f</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
-                  <tr><td><div>2026-04-17</div><div class="price-sub">Thu · 11:00 CET</div></td><td><div class="price-main" style="color: var(--green-400);">€4,230.00</div><div class="price-sub">SEPA · IBAN HR•••3847</div></td><td><span class="token-pill" style="background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-default);">● SEPA</span></td><td><span class="hash">REF-20260417-HR-2118</span></td><td><span class="badge badge-confirmed">Settled</span></td></tr>
-                  <tr><td><div>2026-04-11</div><div class="price-sub">Fri · 08:00 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">5,210 USDC</div><div class="price-sub">≈ €4,875</div></td><td><span class="token-pill">● USDC · Base</span></td><td><span class="hash">0x2b18ef4a82d5...9b44</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
-                  <tr><td><div>2026-04-04</div><div class="price-sub">Fri · 08:02 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">9,180.30 USDC</div><div class="price-sub">≈ €8,593</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td><span class="hash">0xc19a4f8b3c2e...5e8a</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+                  <tr><td><div>2026-04-18</div><div class="price-sub">Fri · 08:01 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">8,420.50 USDC</div><div class="price-sub">≈ €7,881</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td><span class="hash">0x7af3d9e2c19a...1d7f</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+                  <tr><td><div>2026-04-17</div><div class="price-sub">Thu · 11:00 CET</div></td><td><div class="price-main" style="color: var(--green-400);">€4,230.00</div><div class="price-sub">SEPA · IBAN HR•••3847</div></td><td><span class="token-pill" style="background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-default);">● SEPA · EUR</span></td><td><span class="hash">REF-20260417-HR-2118</span></td><td><span class="badge badge-confirmed">Settled</span></td></tr>
+                  <tr><td><div>2026-04-11</div><div class="price-sub">Fri · 08:00 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">5,210 USDC</div><div class="price-sub">≈ €4,876</div></td><td><span class="token-pill">● USDC · Base</span></td><td><span class="hash">0x2b18ef4a82d5...9b44</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+                  <tr><td><div>2026-04-04</div><div class="price-sub">Fri · 08:02 UTC</div></td><td><div class="price-main" style="color: var(--green-400);">9,180.30 USDC</div><div class="price-sub">≈ €8,592</div></td><td><span class="token-pill">● USDC · Polygon</span></td><td><span class="hash">0xc19a4f8b3c2e...5e8a</span></td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
                 </tbody>
               </table>
             </div>
@@ -971,7 +1087,7 @@ body.show-hotspots .canvas-help { display: none; }
                 </div>
                 <div class="card" style="padding: 24px;">
                   <div class="summary-title">SEPA bank (secondary)</div>
-                  <div class="field"><label class="label-txt">IBAN</label><input class="input num-input" value="HR12 2340 0091 1111 1111 1"></div>
+                  <div class="field"><label class="label-txt">Routing / account number</label><input class="input num-input" value="021000021 / •••3847"></div>
                 </div>
               </div>
             </div>
@@ -1065,6 +1181,184 @@ body.show-hotspots .canvas-help { display: none; }
                 <div class="p-row"><span class="l">Audit ID</span><span class="v" style="color: var(--cyan-400);">AUD-0x7af3d9</span></div>
               </div>
               <div data-goto="15" data-goto-label="Back to queue"><button class="btn btn-primary btn-lg" style="width: 100%;">Next dispute →</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRAME 17 · Analytics -->
+      <section class="frame" data-frame-id="17" data-frame-name="Analytics" data-frame-group="Main">
+        <div class="frame-header"><span class="tag">Frame 17</span> Analytics · aggregates + breakdowns</div>
+        <div style="background: var(--bg-canvas); min-height: 900px;">
+          <div class="app-topbar">
+            <div class="app-topbar-left">
+              <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
+              <nav class="app-nav">
+                <a data-goto="3" data-goto-label="Listings">Listings</a>
+                <a data-goto="10" data-goto-label="Sales">Sales</a>
+                <a data-goto="12" data-goto-label="Payouts">Payouts</a>
+                <a data-goto="14" data-goto-label="Settings">Settings</a>
+              </nav>
+            </div>
+            <div class="app-topbar-right">
+              <div data-goto="3" data-goto-label="Back to dashboard"><button class="btn btn-secondary btn-sm">← Dashboard</button></div>
+              <div class="avatar">KK</div>
+            </div>
+          </div>
+
+          <div style="padding: 28px 24px; max-width: 1320px; margin: 0 auto;">
+            <h1 class="page-h">Analytics</h1>
+            <p class="page-lede">Inventory & sales aggregates across all your listings. Time range: <strong style="color: var(--text-primary);">last 30 days</strong> · <a style="color: var(--blue-400); cursor: pointer;">change</a></p>
+
+            <!-- Top-level totals -->
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px;">
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total listings</div>
+                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">87</div>
+                <div style="font-size: 11px; color: var(--green-400); font-family: var(--font-mono); margin-top: 4px;">↑ +6 vs prev 30d</div>
+              </div>
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total seats</div>
+                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">194</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">avg 2.2 / listing</div>
+              </div>
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total face value</div>
+                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">€89,420</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">all active</div>
+              </div>
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total list value</div>
+                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">€142,830</div>
+                <div style="font-size: 11px; color: var(--green-400); font-family: var(--font-mono); margin-top: 4px;">↑ +4.2%</div>
+              </div>
+              <div class="card primary" style="padding: 16px 18px; background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(168,85,247,0.06)); border-color: rgba(34,197,94,0.3);">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Potential payout</div>
+                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--green-400);">€127,450</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">if all sold today</div>
+              </div>
+            </div>
+
+            <!-- Averages strip -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Avg list price</div>
+                <div style="font-family: var(--font-mono); font-size: 22px; font-weight: 600;">€735.46</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">per ticket</div>
+              </div>
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Avg face value</div>
+                <div style="font-family: var(--font-mono); font-size: 22px; font-weight: 600;">€461.13</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">per ticket</div>
+              </div>
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Avg markup</div>
+                <div style="font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--green-400);">+59.5%</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">list / face</div>
+              </div>
+            </div>
+
+            <!-- Per-event breakdown + Per-marketplace -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+              <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                  <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted);">Top events by inventory</div>
+                  <a style="font-size: 12px; color: var(--blue-400); cursor: pointer;">View all →</a>
+                </div>
+                <table style="width: 100%; font-size: 13px;">
+                  <thead>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <th style="text-align: left; padding: 10px 18px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">Event</th>
+                      <th style="text-align: right; padding: 10px 12px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">Listings</th>
+                      <th style="text-align: right; padding: 10px 12px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">Seats</th>
+                      <th style="text-align: right; padding: 10px 12px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">List value</th>
+                      <th style="text-align: right; padding: 10px 18px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;">Sold</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Coldplay — Wembley</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-07-04</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">14</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">32</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€18,420</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">8</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">UEFA Champions League Final</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-05-30</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">9</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">22</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€19,580</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">5</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">F1 Monaco GP</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-05-24</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">7</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">12</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€17,400</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">3</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Real Madrid vs Barcelona</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-10-26</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">11</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">24</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€16,320</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">4</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border-subtle);">
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Taylor Swift — Munich</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-07-15</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">8</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">18</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€9,720</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">2</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Dua Lipa — Amsterdam</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-09-22</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">6</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">14</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€5,950</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">0</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <!-- Per-marketplace breakdown -->
+                <div class="card" style="padding: 18px; margin-bottom: 14px;">
+                  <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 14px;">Sales by marketplace (30d)</div>
+                  <div style="display: grid; gap: 10px;">
+                    <div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> 14 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€21,840</span></div>
+                      <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 45%; background: var(--mkt-viv);"></div></div>
+                    </div>
+                    <div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span> 9 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€12,180</span></div>
+                      <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 25%; background: var(--mkt-tic);"></div></div>
+                    </div>
+                    <div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span> 5 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€8,420</span></div>
+                      <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 17%; background: var(--mkt-hlt);"></div></div>
+                    </div>
+                    <div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span> 3 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€5,850</span></div>
+                      <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 13%; background: var(--mkt-sgk);"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Profit summary -->
+                <div class="card" style="padding: 18px;">
+                  <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 14px;">P&L summary (30d)</div>
+                  <div style="display: grid; gap: 8px; font-size: 13px;">
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Gross sales</span><span style="font-family: var(--font-mono); font-weight: 500;">€48,290</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Marketplace fees</span><span style="font-family: var(--font-mono); color: var(--text-muted);">-€5,795</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Platform fees</span><span style="font-family: var(--font-mono); color: var(--text-muted);">-€2,415</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Cost basis</span><span style="font-family: var(--font-mono); color: var(--text-muted);">-€34,200</span></div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);"><span style="font-weight: 600;">Net profit</span><span style="font-family: var(--font-mono); font-weight: 700; color: var(--green-400); font-size: 16px;">+€5,880</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary); font-size: 12px;">Avg ROI per sale</span><span style="font-family: var(--font-mono); color: var(--green-400);">17.2%</span></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1164,6 +1458,24 @@ document.addEventListener('click', e => {
   const target = gotoEl.dataset.goto;
   goTo(target);
 });
+
+/* Marketplace badge clicks → open external listing */
+const MKT_URLS = {
+  'mkt-viv-bg': 'https://www.vividseats.com/',
+  'mkt-tic-bg': 'https://www.ticombo.com/',
+  'mkt-hlt-bg': 'https://www.hellotickets.com/',
+  'mkt-sgk-bg': 'https://seatgeek.com/',
+};
+document.addEventListener('click', e => {
+  if (commentMode) return;
+  const badge = e.target.closest('.mkt-badge');
+  if (!badge) return;
+  // Find which marketplace
+  const cls = Array.from(badge.classList).find(c => MKT_URLS[c]);
+  if (!cls) return;
+  e.preventDefault(); e.stopPropagation();
+  window.open(MKT_URLS[cls], '_blank');
+}, true);  // capture phase to fire before row's data-goto
 
 /* Also label hotspots */
 document.querySelectorAll('[data-goto]').forEach(el => {
