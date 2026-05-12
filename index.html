@@ -3,30 +3,103 @@
 <head>
 <meta charset="UTF-8">
 <title>TicketSync · Design Prototype (Figma-style)</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg-canvas: #0a0d13; --bg-surface: #11151c; --bg-elevated: #1a1f2a;
-  --border-subtle: #1f2633; --border-default: #2a3343; --border-strong: #3a4558;
-  --text-primary: #e6edf3; --text-secondary: #8b94a5; --text-muted: #5a6372;
+  /* Typography (theme-invariant) */
+  /* V5 Phantom — single font family throughout (Geist) */
+  --font-sans: 'Geist', 'Inter', system-ui, sans-serif;
+  --font-display: 'Geist', 'Inter', system-ui, sans-serif;
+  --font-num: 'Geist', 'Inter', system-ui, sans-serif;
+  --font-mono: 'Geist', 'Inter', system-ui, sans-serif;
+  /* Marketplace brand colors (theme-invariant) */
+  --mkt-viv: #f08c00; --mkt-tic: #10b981; --mkt-hlt: #ec4899; --mkt-sgk: #ef4444;
+}
+/* ============================================================
+   PHANTOM SWITCHABLE — DARK (default)
+   ============================================================ */
+body, body[data-theme="dark"] {
+  --bg-canvas: #0a0e1a;
+  --bg-canvas-grad: radial-gradient(ellipse at top, #1a1e3a 0%, #0a0e1a 60%);
+  --bg-surface: rgba(255,255,255,0.03);
+  --bg-surface-solid: #131726;
+  --bg-elevated: #1a1f2a;
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-default: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.16);
+  --text-primary: #e0e4ec;
+  --text-secondary: #8c93a8;
+  --text-muted: #5a6072;
+  /* Semantic content colors */
   --green-400: #4ade80; --green-500: #22c55e; --green-950: #052e16;
-  --red-400: #f87171; --red-500: #ef4444; --red-950: #450a0a;
+  --red-400: #fb7185; --red-500: #f43f5e; --red-950: #450a0a;
   --amber-400: #fbbf24; --amber-500: #f59e0b; --amber-950: #451a03;
   --blue-400: #60a5fa; --blue-500: #3b82f6;
-  --cyan-400: #22d3ee; --cyan-950: #083344;
-  --purple-400: #c084fc; --purple-500: #a855f7; --purple-950: #2e1065;
-  --mkt-viv: #f08c00; --mkt-tic: #10b981; --mkt-hlt: #ec4899; --mkt-sgk: #ef4444;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --cyan-400: #7debf2; --cyan-950: #083344;
+  --purple-400: #ab9ff2; --purple-500: #7c3aed; --purple-950: #2e1065;
+  /* Phantom accents */
+  --accent-1: #ab9ff2;
+  --accent-2: #7debf2;
+  --accent-soft: rgba(171,159,242,0.15);
+  --shadow-glow: 0 8px 20px rgba(171,159,242,0.3);
+  --card-shadow: none;
+  /* Linear-style flat tinted pills */
+  --pill-active-bg: rgba(74,222,128,0.12);   --pill-active-text: #4ade80;
+  --pill-sold-bg: rgba(251,113,133,0.12);    --pill-sold-text: #fb7185;
+  --pill-pending-bg: rgba(251,191,36,0.12);  --pill-pending-text: #fbbf24;
+  --pill-syncing-bg: rgba(171,159,242,0.15); --pill-syncing-text: #ab9ff2;
+  --pill-info-bg: rgba(125,235,242,0.12);    --pill-info-text: #7debf2;
   /* Prototype shell tokens */
   --shell-bg: #06080c;
+  --shell-bg-grid: rgba(255,255,255,0.04);
   --shell-surface: #0e1218;
-  --shell-border: #1c2230;
-  --shell-accent: #a855f7;
+  --shell-border: rgba(255,255,255,0.06);
+  --shell-accent: #ab9ff2;
+}
+/* ============================================================
+   PHANTOM SWITCHABLE — LIGHT
+   ============================================================ */
+body[data-theme="light"] {
+  --bg-canvas: #f5f3fa;
+  --bg-canvas-grad: radial-gradient(ellipse at top, #ece7f7 0%, #f5f3fa 60%);
+  --bg-surface: rgba(255,255,255,0.7);
+  --bg-surface-solid: #ffffff;
+  --bg-elevated: #f4f3f7;
+  --border-subtle: rgba(20,15,40,0.06);
+  --border-default: rgba(20,15,40,0.09);
+  --border-strong: rgba(20,15,40,0.14);
+  --text-primary: #1a1530;
+  --text-secondary: #6b6585;
+  --text-muted: #8b94a5;
+  /* Semantic content colors (slightly tuned for light bg legibility) */
+  --green-400: #047857; --green-500: #16a34a; --green-950: rgba(16,185,129,0.10);
+  --red-400: #be123c; --red-500: #f43f5e; --red-950: rgba(244,63,94,0.08);
+  --amber-400: #b45309; --amber-500: #f59e0b; --amber-950: rgba(245,158,11,0.10);
+  --blue-400: #2563eb; --blue-500: #3b82f6;
+  --cyan-400: #0e7490; --cyan-950: rgba(6,182,212,0.10);
+  --purple-400: #7c3aed; --purple-500: #7c3aed; --purple-950: rgba(124,58,237,0.10);
+  /* Phantom accents */
+  --accent-1: #7c3aed;
+  --accent-2: #06b6d4;
+  --accent-soft: rgba(124,58,237,0.08);
+  --shadow-glow: 0 8px 24px rgba(124,58,237,0.18);
+  --card-shadow: 0 1px 0 rgba(20,15,40,0.04), 0 4px 24px rgba(20,15,40,0.04);
+  /* Linear-style flat tinted pills */
+  --pill-active-bg: rgba(16,185,129,0.12);  --pill-active-text: #047857;
+  --pill-sold-bg: rgba(244,63,94,0.12);     --pill-sold-text: #be123c;
+  --pill-pending-bg: rgba(245,158,11,0.14); --pill-pending-text: #b45309;
+  --pill-syncing-bg: rgba(124,58,237,0.12); --pill-syncing-text: #6d28d9;
+  --pill-info-bg: rgba(6,182,212,0.12);     --pill-info-text: #0e7490;
+  /* Prototype shell tokens */
+  --shell-bg: #ededf0;
+  --shell-bg-grid: rgba(20,15,40,0.05);
+  --shell-surface: #ffffff;
+  --shell-border: rgba(20,15,40,0.08);
+  --shell-accent: #7c3aed;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--shell-bg); color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; height: 100vh; }
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+html, body { margin: 0; padding: 0; background: var(--shell-bg); color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow: hidden; height: 100vh; transition: background 200ms, color 200ms; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.005em; }
 button { font-family: inherit; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -39,59 +112,60 @@ button { font-family: inherit; }
 .proto-topbar { grid-column: 1 / 4; background: var(--shell-surface); border-bottom: 1px solid var(--shell-border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10; }
 .proto-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
 .proto-brand .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--shell-accent), var(--blue-500)); }
-.proto-brand .label { color: var(--text-secondary); font-size: 11px; font-weight: 500; padding: 2px 7px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); border-radius: 3px; font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.proto-brand .label { color: var(--accent-1); font-size: 11px; font-weight: 600; padding: 3px 9px; background: var(--accent-soft); border-radius: 999px; font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
 .proto-toolbar { display: flex; align-items: center; gap: 6px; }
-.proto-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: transparent; color: var(--text-secondary); border: 1px solid transparent; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; transition: all 120ms; }
-.proto-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.proto-btn.active { background: rgba(168,85,247,0.15); color: var(--purple-400); border-color: rgba(168,85,247,0.3); }
-.proto-btn .kbd { display: inline-block; padding: 1px 4px; background: rgba(255,255,255,0.08); border-radius: 3px; font-family: var(--font-mono); font-size: 10px; margin-left: 4px; }
-.proto-frame-indicator { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); padding: 4px 10px; background: var(--bg-elevated); border: 1px solid var(--shell-border); border-radius: 4px; }
+.proto-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; background: transparent; color: var(--text-secondary); border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; transition: all 120ms; }
+.proto-btn:hover { background: var(--accent-soft); color: var(--text-primary); }
+.proto-btn.active { background: var(--accent-soft); color: var(--accent-1); }
+.proto-btn .kbd { display: inline-block; padding: 1px 5px; background: var(--bg-elevated); border-radius: 4px; font-family: var(--font-mono); font-size: 10px; margin-left: 4px; color: var(--text-muted); }
+.proto-frame-indicator { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); padding: 5px 11px; background: var(--bg-elevated); border-radius: 999px; }
 .proto-frame-indicator strong { color: var(--text-primary); font-weight: 600; }
 
 /* Left sidebar: frame navigator */
 .proto-sidebar { background: var(--shell-surface); border-right: 1px solid var(--shell-border); overflow-y: auto; padding: 16px 0; }
 .proto-sidebar-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); padding: 0 16px 8px; font-weight: 600; }
 .proto-group { margin-bottom: 16px; }
-.proto-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); padding: 4px 16px; font-weight: 500; background: rgba(0,0,0,0.15); }
-.frame-list-item { display: flex; align-items: center; gap: 10px; padding: 7px 16px; cursor: pointer; font-size: 12px; color: var(--text-secondary); transition: all 120ms; border-left: 2px solid transparent; }
-.frame-list-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.frame-list-item.active { background: rgba(59,130,246,0.1); color: var(--text-primary); border-left-color: var(--blue-500); font-weight: 500; }
-.frame-list-num { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); min-width: 18px; }
-.frame-list-item.active .frame-list-num { color: var(--blue-400); }
+.proto-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); padding: 5px 16px; font-weight: 600; background: var(--bg-elevated); }
+.frame-list-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; font-size: 12px; color: var(--text-secondary); transition: all 120ms; border-left: 2px solid transparent; }
+.frame-list-item:hover { background: var(--accent-soft); color: var(--text-primary); }
+.frame-list-item.active { background: var(--accent-soft); color: var(--text-primary); border-left-color: var(--accent-1); font-weight: 500; }
+.frame-list-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10px; color: var(--text-muted); min-width: 18px; font-weight: 600; }
+.frame-list-item.active .frame-list-num { color: var(--accent-1); }
 
 /* Right sidebar: comments */
 .proto-comments { background: var(--shell-surface); border-left: 1px solid var(--shell-border); overflow-y: auto; display: flex; flex-direction: column; }
 .comments-head { padding: 14px 16px; border-bottom: 1px solid var(--shell-border); display: flex; justify-content: space-between; align-items: center; }
 .comments-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 600; }
-.comments-count { font-family: var(--font-mono); font-size: 12px; color: var(--purple-400); padding: 2px 8px; background: rgba(168,85,247,0.15); border-radius: 999px; font-weight: 600; }
+.comments-count { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent-1); padding: 3px 9px; background: var(--accent-soft); border-radius: 999px; font-weight: 700; }
 .comments-body { flex: 1; overflow-y: auto; padding: 10px 0; }
 .comment-item { padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; transition: background 120ms; }
 .comment-item:hover { background: var(--bg-elevated); }
-.comment-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: var(--purple-500); color: white; border-radius: 50%; font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+.comment-pin-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: white; border-radius: 50%; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10px; font-weight: 700; box-shadow: var(--shadow-glow); }
 .comment-item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .comment-frame { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
 .comment-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-left: auto; }
 .comment-text { font-size: 12px; color: var(--text-primary); line-height: 1.4; }
 .comment-empty { padding: 40px 20px; text-align: center; font-size: 12px; color: var(--text-muted); }
-.comments-footer { padding: 12px 16px; border-top: 1px solid var(--shell-border); background: rgba(0,0,0,0.2); display: flex; gap: 8px; }
+.comments-footer { padding: 12px 16px; border-top: 1px solid var(--shell-border); background: var(--bg-elevated); display: flex; gap: 8px; }
 
 /* Canvas (where frames live) */
-.proto-canvas { position: relative; overflow: auto; background: var(--shell-bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><circle cx='1' cy='1' r='1' fill='%231a1f2a'/></svg>"); padding: 32px; }
+.proto-canvas { position: relative; overflow: auto; background: var(--shell-bg); background-image: radial-gradient(var(--shell-bg-grid) 1px, transparent 1px); background-size: 24px 24px; padding: 32px; transition: background 200ms; }
 .frames { position: relative; }
-.frame { display: none; margin: 0 auto; width: 1440px; background: var(--bg-canvas); border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--shell-border), 0 40px 80px rgba(0,0,0,0.5); position: relative; }
+.frame { display: none; margin: 0 auto; width: 1440px; background: var(--bg-canvas); background-image: var(--bg-canvas-grad); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--border-subtle), 0 40px 80px rgba(0,0,0,0.45); position: relative; }
+body[data-theme="light"] .frame { box-shadow: 0 0 0 1px var(--border-subtle), 0 30px 60px rgba(20,15,40,0.10); }
 .frame.active { display: block; }
 .frame-header { position: absolute; top: -30px; left: 0; font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); display: flex; gap: 10px; align-items: center; }
-.frame-header .tag { background: var(--shell-surface); color: var(--purple-400); padding: 2px 8px; border: 1px solid rgba(168,85,247,0.3); border-radius: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.frame-header .tag { background: var(--accent-soft); color: var(--accent-1); padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 
 /* Hotspot = clickable region with outline when hotspots are on */
 [data-goto] { cursor: pointer; position: relative; }
-body.show-hotspots [data-goto]::after { content: '→ ' attr(data-goto-label); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--purple-500); color: white; padding: 3px 8px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; border-radius: 3px; white-space: nowrap; pointer-events: none; z-index: 20; box-shadow: 0 2px 8px rgba(168,85,247,0.5); }
-body.show-hotspots [data-goto] { outline: 2px dashed var(--purple-500); outline-offset: 2px; background: rgba(168,85,247,0.08) !important; }
+body.show-hotspots [data-goto]::after { content: '→ ' attr(data-goto-label); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: white; padding: 4px 10px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; border-radius: 999px; white-space: nowrap; pointer-events: none; z-index: 20; box-shadow: var(--shadow-glow); }
+body.show-hotspots [data-goto] { outline: 2px dashed var(--accent-1); outline-offset: 2px; background: var(--accent-soft) !important; }
 
 /* Comment mode */
 body.comment-mode .proto-canvas { cursor: crosshair; }
 body.comment-mode .frame { cursor: crosshair; }
-.pin { position: absolute; width: 24px; height: 24px; background: var(--purple-500); color: white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(168,85,247,0.6); z-index: 30; border: 2px solid white; }
+.pin { position: absolute; width: 26px; height: 26px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-glow); z-index: 30; border: 2px solid var(--bg-canvas); }
 .pin span { transform: rotate(45deg); }
 .pin-popover { position: absolute; top: 32px; left: 0; transform: translateX(-50%); width: 260px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 40; display: none; }
 .pin:hover .pin-popover, .pin.open .pin-popover { display: block; }
@@ -101,186 +175,212 @@ body.comment-mode .frame { cursor: crosshair; }
 /* ============================================================
    COMPONENT LIBRARY (re-used across frames)
    ============================================================ */
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 13px; font-weight: 500; border-radius: 6px; border: 1px solid transparent; cursor: pointer; line-height: 1.3; font-family: var(--font-sans); }
-.btn-primary { background: var(--blue-500); color: white; }
-.btn-secondary { background: var(--bg-elevated); border-color: var(--border-default); color: var(--text-primary); }
-.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13px; font-weight: 600; border-radius: 10px; border: 1px solid transparent; cursor: pointer; line-height: 1.3; font-family: var(--font-sans); transition: filter 150ms, transform 100ms; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; box-shadow: var(--shadow-glow); }
+body[data-theme="dark"] .btn-primary { color: #0a0e1a; }
+.btn-secondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
+body[data-theme="light"] .btn-secondary { background: #ffffff; }
+.btn-ghost { background: transparent; color: var(--text-secondary); border-color: transparent; }
+.btn-ghost:hover { color: var(--text-primary); background: var(--accent-soft); }
 .btn-danger { background: var(--red-500); color: white; }
-.btn-success { background: var(--green-500); color: var(--bg-canvas); }
-.btn-sm { padding: 4px 10px; font-size: 12px; }
-.btn-lg { padding: 12px 20px; font-size: 14px; font-weight: 600; }
+.btn-success { background: var(--green-500); color: white; }
+.btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+.btn-lg { padding: 12px 22px; font-size: 14px; font-weight: 600; border-radius: 12px; }
 
-.input, .select { width: 100%; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 6px; color: var(--text-primary); font-family: inherit; font-size: 13px; }
-.input.num-input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.input, .select { width: 100%; padding: 10px 13px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 10px; color: var(--text-primary); font-family: inherit; font-size: 13px; transition: border-color 150ms, box-shadow 150ms; }
+.input:focus, .select:focus { outline: none; border-color: var(--accent-1); box-shadow: 0 0 0 3px var(--accent-soft); }
+body[data-theme="light"] .input, body[data-theme="light"] .select { background: #ffffff; }
+.input.num-input { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: -0.005em; font-weight: 500; }
 .label-txt { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
 .field { margin-bottom: 16px; }
 
-.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; font-size: 10px; font-weight: 600; border-radius: 999px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
-.badge-active { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
-.badge-sold { background: var(--red-950); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); }
-.badge-pending { background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); }
-.badge-syncing { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
-.badge-delivered { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
-.badge-transit { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
-.badge-confirmed { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
-.badge-queued { background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; font-size: 10px; font-weight: 600; border-radius: 999px; font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 0.06em; border: none; }
+.badge-active { background: var(--pill-active-bg); color: var(--pill-active-text); }
+.badge-sold { background: var(--pill-sold-bg); color: var(--pill-sold-text); }
+.badge-pending { background: var(--pill-pending-bg); color: var(--pill-pending-text); }
+.badge-syncing { background: var(--pill-syncing-bg); color: var(--pill-syncing-text); }
+.badge-delivered { background: var(--pill-active-bg); color: var(--pill-active-text); }
+.badge-transit { background: var(--pill-info-bg); color: var(--pill-info-text); }
+.badge-confirmed { background: var(--pill-active-bg); color: var(--pill-active-text); }
+.badge-queued { background: var(--pill-info-bg); color: var(--pill-info-text); }
 
-.mkt-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; font-size: 10px; font-weight: 600; border-radius: 3px; font-family: var(--font-mono); letter-spacing: 0.03em; margin-right: 3px; cursor: pointer; transition: filter 120ms, transform 120ms; }
-.mkt-badge:hover { filter: brightness(1.4); transform: translateY(-1px); }
+.mkt-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; font-size: 10px; font-weight: 600; border-radius: 999px; font-family: var(--font-sans); letter-spacing: 0.04em; margin-right: 4px; cursor: pointer; transition: filter 120ms, transform 120ms; }
+.mkt-badge:hover { filter: brightness(1.15); transform: translateY(-1px); }
 .mkt-badge::after { content: '↗'; opacity: 0; margin-left: 2px; font-size: 9px; transition: opacity 120ms; }
 .mkt-badge:hover::after { opacity: 0.6; }
 .mkt-dot { width: 6px; height: 6px; border-radius: 50%; }
-.mkt-viv-bg { background: rgba(240,140,0,0.12); color: var(--mkt-viv); border: 1px solid rgba(240,140,0,0.25); }
-.mkt-tic-bg { background: rgba(16,185,129,0.12); color: var(--mkt-tic); border: 1px solid rgba(16,185,129,0.25); }
-.mkt-hlt-bg { background: rgba(236,72,153,0.12); color: var(--mkt-hlt); border: 1px solid rgba(236,72,153,0.25); }
-.mkt-sgk-bg { background: rgba(239,68,68,0.12); color: var(--mkt-sgk); border: 1px solid rgba(239,68,68,0.25); }
-.mkt-disabled { background: transparent; color: var(--text-muted); border: 1px solid var(--border-subtle); }
-.token-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; background: var(--purple-950); color: var(--purple-400); border: 1px solid rgba(168,85,247,0.25); border-radius: 999px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+.mkt-viv-bg { background: rgba(240,140,0,0.12); color: var(--mkt-viv); }
+.mkt-tic-bg { background: rgba(16,185,129,0.12); color: var(--mkt-tic); }
+.mkt-hlt-bg { background: rgba(236,72,153,0.12); color: var(--mkt-hlt); }
+.mkt-sgk-bg { background: rgba(239,68,68,0.12); color: var(--mkt-sgk); }
+.mkt-disabled { background: transparent; color: var(--text-muted); border: 1px dashed var(--border-default); }
+.token-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--accent-soft); color: var(--accent-1); border-radius: 999px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
 
 /* App topbar (inside each frame) */
-.app-topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.app-topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; margin: 14px 14px 0; border: 1px solid var(--border-subtle); background: var(--bg-surface); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 14px; box-shadow: var(--card-shadow); }
 .app-topbar-left { display: flex; align-items: center; gap: 22px; }
-.app-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
-.app-logo-mark { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, var(--purple-500), var(--blue-500)); }
-.app-logo-mark.admin { background: linear-gradient(135deg, var(--red-500), var(--amber-500)); }
-.admin-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 3px 8px; background: var(--red-950); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); border-radius: 3px; }
-.app-nav { display: flex; gap: 2px; }
-.app-nav a { padding: 8px 12px; color: var(--text-secondary); font-size: 13px; font-weight: 500; border-radius: 6px; text-decoration: none; cursor: pointer; }
-.app-nav a.active { color: var(--text-primary); background: var(--bg-elevated); }
+.app-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+.app-logo-mark { width: 26px; height: 26px; border-radius: 8px; background: conic-gradient(from 90deg, var(--accent-1), var(--accent-2), var(--accent-1)); box-shadow: var(--shadow-glow), inset 0 0 8px rgba(255,255,255,0.2); }
+.app-logo-mark.admin { background: conic-gradient(from 90deg, var(--red-500), var(--amber-500), var(--red-500)); }
+.admin-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 3px 9px; background: var(--pill-sold-bg); color: var(--pill-sold-text); border-radius: 999px; }
+.app-nav { display: flex; gap: 4px; }
+.app-nav a { padding: 8px 14px; color: var(--text-secondary); font-size: 13px; font-weight: 500; border-radius: 8px; text-decoration: none; cursor: pointer; transition: color 150ms, background 150ms; }
+.app-nav a:hover { color: var(--text-primary); }
+.app-nav a.active { color: var(--text-primary); background: var(--accent-soft); }
 .app-topbar-right { display: flex; align-items: center; gap: 12px; }
-.tx-ticker { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.tx-ticker { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-subtle); font-weight: 500; letter-spacing: 0.02em; }
 .tx-ticker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-500); }
-.avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan-400), var(--purple-500)); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--bg-canvas); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-2), var(--accent-1)); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #ffffff; box-shadow: var(--shadow-glow); }
 
 /* Stats strip */
-.stats { display: grid; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.stats { display: grid; gap: 12px; padding: 16px 14px; background: transparent; border-bottom: 1px solid var(--border-subtle); }
 .stats.c5 { grid-template-columns: repeat(5, 1fr); }
 .stats.c4 { grid-template-columns: repeat(4, 1fr); }
-.stat { padding: 14px 20px; border-right: 1px solid var(--border-subtle); }
-.stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
-.stat-value { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
-.stat-delta { font-family: var(--font-mono); font-size: 11px; margin-left: 6px; color: var(--green-400); }
+.stat { padding: 16px 18px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--card-shadow); }
+.stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; font-weight: 500; }
+.stat-value { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.stat-delta { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px; margin-left: 6px; color: var(--green-400); font-weight: 600; letter-spacing: -0.005em; }
 
 /* Toolbar */
-.toolbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 999px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
-.chip.active { background: var(--blue-500); color: white; border-color: var(--blue-500); }
-.chip .count { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid var(--border-subtle); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 999px; font-size: 12px; color: var(--text-secondary); cursor: pointer; transition: all 150ms; }
+.chip:hover { color: var(--text-primary); border-color: var(--border-default); }
+.chip.active { background: var(--accent-soft); color: var(--accent-1); border-color: transparent; font-weight: 500; }
+.chip .count { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px; opacity: 0.7; font-weight: 600; }
 
 /* Tables */
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-thead th { text-align: left; padding: 8px 20px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--border-default); background: var(--bg-surface); }
-tbody td { padding: 12px 20px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
-tbody tr:hover { background: var(--bg-elevated); cursor: pointer; }
-.event-title { font-weight: 500; margin-bottom: 3px; }
-.event-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
-.price-main { font-family: var(--font-mono); font-weight: 600; }
-.price-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+thead th { text-align: left; padding: 10px 22px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border-subtle); background: transparent; }
+tbody td { padding: 14px 22px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+tbody tr { transition: background 120ms; }
+tbody tr:hover { background: var(--accent-soft); cursor: pointer; }
+tbody tr:last-child td { border-bottom: none; }
+.event-title { font-weight: 600; margin-bottom: 4px; letter-spacing: -0.005em; }
+.event-sub { font-size: 12px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.price-main { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.015em; }
+.price-sub { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px; color: var(--text-muted); }
 .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green-500); margin-right: 4px; animation: pulse 2s infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.5 } }
 
 /* Wizard shells */
-.wizard-shell { display: grid; grid-template-columns: 240px 1fr 380px; min-height: 780px; }
-.steps-rail { padding: 28px 20px; border-right: 1px solid var(--border-subtle); background: var(--bg-surface); }
-.steps-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 16px; }
-.step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; position: relative; cursor: pointer; }
-.step:not(:last-child)::before { content: ''; position: absolute; left: 11px; top: 34px; bottom: -10px; width: 1px; background: var(--border-subtle); }
-.step.done:not(:last-child)::before { background: var(--green-500); }
-.step-num { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-default); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-muted); }
-.step.active .step-num { background: var(--blue-500); color: white; border-color: var(--blue-500); }
-.step.done .step-num { background: var(--green-950); color: var(--green-400); border-color: var(--green-500); }
+.wizard-shell { display: grid; grid-template-columns: 260px 1fr 400px; min-height: 780px; }
+.steps-rail { padding: 32px 24px; border-right: 1px solid var(--border-subtle); background: transparent; }
+.steps-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 18px; font-weight: 600; }
+.step { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; position: relative; cursor: pointer; }
+.step:not(:last-child)::before { content: ''; position: absolute; left: 11px; top: 38px; bottom: -10px; width: 1px; background: var(--border-default); }
+.step.done:not(:last-child)::before { background: var(--accent-1); }
+.step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--bg-surface); border: 1px solid var(--border-default); display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.step.active .step-num { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff; border-color: transparent; box-shadow: var(--shadow-glow); }
+body[data-theme="dark"] .step.active .step-num { color: #0a0e1a; }
+.step.done .step-num { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
 .step-text .t1 { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
-.step.active .t1 { color: var(--text-primary); }
+.step.active .t1 { color: var(--text-primary); font-weight: 600; }
 .step-text .t2 { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
-.wizard-main { padding: 36px 48px; }
-.wizard-summary { padding: 32px 28px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); }
+.wizard-main { padding: 40px 52px; }
+.wizard-summary { padding: 36px 30px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); }
 
-h1.page-h { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
-p.page-lede { color: var(--text-secondary); font-size: 13px; margin: 0 0 24px; }
+h1.page-h { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 6px; }
+p.page-lede { color: var(--text-secondary); font-size: 14px; margin: 0 0 28px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-.card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; box-shadow: var(--card-shadow); }
 
-.summary-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
-.summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
+.summary-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 14px; font-weight: 600; }
+.summary-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
 .summary-row .l { color: var(--text-secondary); }
-.summary-row .v { font-family: var(--font-mono); color: var(--text-primary); font-weight: 500; }
-.info-box { padding: 14px; background: var(--cyan-950); border: 1px solid rgba(34,211,238,0.25); border-radius: 6px; font-size: 12px; color: var(--cyan-400); line-height: 1.5; margin-top: 20px; }
-.info-box strong { color: var(--text-primary); display: block; margin-bottom: 4px; }
+.summary-row .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 600; letter-spacing: -0.005em; }
+.info-box { padding: 16px; background: var(--pill-info-bg); border-radius: 12px; font-size: 12px; color: var(--pill-info-text); line-height: 1.55; margin-top: 22px; }
+.info-box strong { color: var(--text-primary); display: block; margin-bottom: 4px; font-weight: 600; }
 
-.mkt-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
+.mkt-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; margin-bottom: 8px; cursor: pointer; box-shadow: var(--card-shadow); transition: border-color 150ms; }
+.mkt-toggle-row:hover { border-color: var(--border-default); }
 .mkt-left { display: flex; align-items: center; gap: 12px; }
-.mkt-logo { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; font-family: var(--font-mono); color: white; }
+.mkt-logo { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; font-family: var(--font-mono); color: white; }
 .mkt-name { font-weight: 500; font-size: 13px; }
-.mkt-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px; }
-.switch { position: relative; width: 34px; height: 20px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 999px; flex-shrink: 0; }
-.switch::after { content: ''; position: absolute; width: 14px; height: 14px; background: var(--text-muted); border-radius: 50%; top: 2px; left: 2px; transition: all 120ms; }
-.switch.on { background: var(--green-500); border-color: var(--green-500); }
-.switch.on::after { background: white; left: 16px; }
+.mkt-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-sans); margin-top: 3px; }
+.switch { position: relative; width: 38px; height: 22px; background: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: 999px; flex-shrink: 0; transition: all 150ms; }
+.switch::after { content: ''; position: absolute; width: 16px; height: 16px; background: var(--text-muted); border-radius: 50%; top: 2px; left: 2px; transition: all 150ms; }
+.switch.on { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; box-shadow: var(--shadow-glow); }
+.switch.on::after { background: white; left: 18px; }
 
 /* SLA */
 .sla { display: flex; align-items: center; gap: 8px; }
 .sla-bar { width: 60px; height: 4px; background: var(--bg-elevated); border-radius: 2px; overflow: hidden; }
 .sla-fill { height: 100%; border-radius: 2px; }
-.sla-text { font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+.sla-text { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; letter-spacing: -0.005em; }
 .sla-ok .sla-fill { background: var(--green-500); } .sla-ok .sla-text { color: var(--green-400); }
 .sla-warn .sla-fill { background: var(--amber-500); } .sla-warn .sla-text { color: var(--amber-400); }
 .sla-critical .sla-fill { background: var(--red-500); } .sla-critical .sla-text { color: var(--red-400); font-weight: 700; }
 
 /* Payout */
-.balance-hero { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 24px; }
-.balance-card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 10px; padding: 20px 22px; }
-.balance-card.primary { background: linear-gradient(135deg, rgba(168,85,247,0.08), rgba(59,130,246,0.08)); border-color: rgba(168,85,247,0.2); }
-.balance-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 8px; }
-.balance-value { font-family: var(--font-mono); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
-.balance-unit { font-size: 14px; color: var(--text-secondary); margin-left: 6px; }
-.balance-sub { font-size: 11px; color: var(--text-muted); margin-top: 8px; font-family: var(--font-mono); }
-.hash { font-family: var(--font-mono); font-size: 12px; color: var(--cyan-400); }
+.balance-hero { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+.balance-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 24px 26px; box-shadow: var(--card-shadow); }
+.balance-card.primary { background: var(--bg-surface); border: 1px solid var(--border-subtle); position: relative; overflow: hidden; }
+.balance-card.primary::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top right, var(--accent-soft), transparent 60%); pointer-events: none; }
+.balance-card.primary > * { position: relative; }
+.balance-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+.balance-value { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 56px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-1) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.balance-unit { font-size: 14px; color: var(--text-secondary); margin-left: 6px; -webkit-text-fill-color: var(--text-secondary); font-weight: 500; letter-spacing: -0.01em; }
+.balance-sub { font-size: 11px; color: var(--text-muted); margin-top: 10px; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.hash { font-family: var(--font-mono); font-size: 12px; color: var(--accent-2); }
+body[data-theme="light"] .hash { color: #0e7490; }
 
 /* Admin shell */
 .admin-shell { display: grid; grid-template-columns: 340px 1fr 400px; min-height: 760px; }
-.queue { border-right: 1px solid var(--border-subtle); background: var(--bg-surface); }
-.queue-head { padding: 16px 18px; border-bottom: 1px solid var(--border-subtle); }
-.queue-count { font-family: var(--font-mono); font-size: 22px; font-weight: 600; }
-.q-row { padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
-.q-row.selected { background: rgba(59,130,246,0.08); border-left: 2px solid var(--blue-500); padding-left: 16px; }
+.queue { border-right: 1px solid var(--border-subtle); background: transparent; }
+.queue-head { padding: 18px 20px; border-bottom: 1px solid var(--border-subtle); }
+.queue-count { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; letter-spacing: -0.025em; }
+.q-row { padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; transition: background 120ms; }
+.q-row:hover { background: var(--accent-soft); }
+.q-row.selected { background: var(--accent-soft); border-left: 2px solid var(--accent-1); padding-left: 18px; }
 .q-row-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
 .q-name { font-weight: 500; font-size: 13px; }
-.q-ago { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.q-ago { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10px; color: var(--text-muted); font-weight: 500; }
 .q-meta { display: flex; gap: 6px; font-size: 11px; color: var(--text-secondary); }
 .q-id { font-family: var(--font-mono); color: var(--text-muted); }
-.q-flag { padding: 1px 6px; font-size: 9px; font-weight: 700; border-radius: 2px; font-family: var(--font-mono); letter-spacing: 0.05em; }
-.q-flag-hi { background: var(--red-950); color: var(--red-400); border: 1px solid rgba(239,68,68,0.3); }
-.q-flag-md { background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); }
-.q-flag-lo { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-subtle); }
-.admin-viewer { padding: 28px; }
+.q-flag { padding: 3px 9px; font-size: 9px; font-weight: 700; border-radius: 999px; font-family: var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.q-flag-hi { background: var(--pill-sold-bg); color: var(--pill-sold-text); }
+.q-flag-md { background: var(--pill-pending-bg); color: var(--pill-pending-text); }
+.q-flag-lo { background: var(--bg-elevated); color: var(--text-muted); }
+.admin-viewer { padding: 32px; }
 .admin-panel { background: var(--bg-surface); border-left: 1px solid var(--border-subtle); }
-.p-section { padding: 18px 20px; border-bottom: 1px solid var(--border-subtle); }
-.p-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
-.p-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 12px; }
+.p-section { padding: 20px 22px; border-bottom: 1px solid var(--border-subtle); }
+.p-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 14px; font-weight: 600; }
+.p-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 12px; }
 .p-row .l { color: var(--text-secondary); }
-.p-row .v { font-family: var(--font-mono); color: var(--text-primary); }
-.verify-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 12px; }
-.check { width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-.check-ok { background: var(--green-950); color: var(--green-400); border: 1px solid rgba(34,197,94,0.3); }
-.check-warn { background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); }
-.decision-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px 20px; background: var(--bg-elevated); border-top: 1px solid var(--border-subtle); }
+.p-row .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 500; letter-spacing: -0.005em; }
+.verify-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 12px; }
+.check { width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.check-ok { background: var(--pill-active-bg); color: var(--pill-active-text); }
+.check-warn { background: var(--pill-pending-bg); color: var(--pill-pending-text); }
+.decision-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 22px; background: transparent; border-top: 1px solid var(--border-subtle); }
 
 /* Modal overlay */
-.modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 5; }
-.modal { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 32px; max-width: 440px; width: 100%; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
-.modal h2 { margin: 0 0 10px; font-size: 20px; font-weight: 700; }
-.modal p { color: var(--text-secondary); font-size: 13px; margin: 0 0 20px; }
+.modal-overlay { position: absolute; inset: 0; background: rgba(10,14,26,0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 5; }
+body[data-theme="light"] .modal-overlay { background: rgba(20,15,40,0.45); }
+.modal { background: var(--bg-surface-solid); border: 1px solid var(--border-default); border-radius: 18px; padding: 36px; max-width: 460px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+body[data-theme="light"] .modal { background: #ffffff; box-shadow: 0 30px 80px rgba(20,15,40,0.20); }
+.modal h2 { margin: 0 0 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.modal p { color: var(--text-secondary); font-size: 13px; margin: 0 0 22px; }
 
 .page-container { padding: 28px 24px; }
 .center-shell { max-width: 460px; margin: 56px auto; padding: 0 24px; }
 
 /* Top help bar inside canvas */
-.canvas-help { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.3); color: var(--purple-400); font-size: 11px; padding: 4px 12px; border-radius: 999px; z-index: 5; pointer-events: none; font-family: var(--font-mono); }
+.canvas-help { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: var(--accent-soft); color: var(--accent-1); font-size: 11px; padding: 6px 14px; border-radius: 999px; z-index: 5; pointer-events: none; font-family: var(--font-sans); font-weight: 500; }
 body.show-hotspots .canvas-help { display: none; }
 </style>
 </head>
-<body>
+<body data-theme="dark">
+<script>
+  /* Apply persisted theme synchronously (before paint) to avoid flash */
+  try {
+    var t = localStorage.getItem('ticketsync_proto_theme');
+    if (t === 'light' || t === 'dark') document.body.setAttribute('data-theme', t);
+  } catch (e) {}
+</script>
 
 <!-- ============================================================
      PROTOTYPE SHELL
@@ -302,6 +402,8 @@ body.show-hotspots .canvas-help { display: none; }
       <button class="proto-btn" id="btn-hotspots" onclick="toggleHotspots()">⟲ Hotspots <span class="kbd">H</span></button>
       <button class="proto-btn" id="btn-comments" onclick="toggleCommentMode()">◉ Comment <span class="kbd">C</span></button>
       <button class="proto-btn" onclick="exportNotes()">Export ↓</button>
+      <div style="width: 12px;"></div>
+      <button class="proto-btn" id="btn-theme" onclick="toggleTheme()" title="Switch dark/light"><span id="theme-icon">🌙</span> <span id="theme-label">Dark</span> <span class="kbd">T</span></button>
     </div>
   </header>
 
@@ -325,7 +427,7 @@ body.show-hotspots .canvas-help { display: none; }
         <div style="background: var(--bg-canvas); min-height: 900px; display: flex; flex-direction: column;">
           <div class="app-topbar">
             <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
-            <div style="font-size: 12px; color: var(--text-secondary);">No account? <span data-goto="2" data-goto-label="Signup" style="color: var(--blue-400); cursor: pointer;">Sign up</span></div>
+            <div style="font-size: 12px; color: var(--text-secondary);">No account? <span data-goto="2" data-goto-label="Signup" style="color: var(--accent-1); cursor: pointer; font-weight: 500;">Sign up</span></div>
           </div>
           <div class="center-shell" style="flex: 1;">
             <h1 class="page-h" style="text-align: center;">Log in</h1>
@@ -334,7 +436,7 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="field"><label class="label-txt">Email</label><input class="input" type="email" value="contact@karloknezic.com"></div>
               <div class="field"><label class="label-txt">Password</label><input class="input" type="password" value="•••••••••"></div>
               <div data-goto="3" data-goto-label="Dashboard"><button class="btn btn-primary btn-lg" style="width:100%;">Log in →</button></div>
-              <div style="text-align: center; margin-top: 16px; font-size: 12px;"><a style="color: var(--blue-400); cursor: pointer;">Forgot password?</a></div>
+              <div style="text-align: center; margin-top: 16px; font-size: 12px;"><a style="color: var(--accent-1); cursor: pointer; font-weight: 500;">Forgot password?</a></div>
             </div>
           </div>
         </div>
@@ -346,13 +448,13 @@ body.show-hotspots .canvas-help { display: none; }
         <div style="background: var(--bg-canvas); min-height: 900px;">
           <div class="app-topbar">
             <div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div>
-            <div style="font-size: 12px; color: var(--text-secondary);">Already a user? <span data-goto="1" data-goto-label="Login" style="color: var(--blue-400); cursor: pointer;">Log in</span></div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Already a user? <span data-goto="1" data-goto-label="Login" style="color: var(--accent-1); cursor: pointer; font-weight: 500;">Log in</span></div>
           </div>
           <div style="max-width: 520px; margin: 40px auto; padding: 0 24px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 28px;">
-              <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 24px; height: 24px; border-radius: 50%; background: var(--blue-500); color: white; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; font-weight: 600;">1</div><span style="font-size: 12px;">Account</span></div>
+              <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: white; box-shadow: var(--shadow-glow); display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;">1</div><span style="font-size: 12px;">Account</span></div>
               <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
-              <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 24px; height: 24px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px;">2</div><span style="font-size: 12px; color: var(--text-muted);">Wallet</span></div>
+              <div style="display: flex; align-items: center; gap: 8px;"><div style="width: 24px; height: 24px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border-default); color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11px;">2</div><span style="font-size: 12px; color: var(--text-muted);">Wallet</span></div>
             </div>
             <h1 class="page-h">Start syndicating</h1>
             <p class="page-lede">Signup takes 2 minutes. Wallet connect is next.</p>
@@ -394,7 +496,7 @@ body.show-hotspots .canvas-help { display: none; }
             <div class="stat"><div class="stat-label">Listed value</div><div class="stat-value">€142,830 <span class="stat-delta">+4.2%</span></div></div>
             <div class="stat"><div class="stat-label">Sold (30d)</div><div class="stat-value">31 <span class="stat-delta">+12</span></div></div>
             <div class="stat"><div class="stat-label">Gross (30d)</div><div class="stat-value">€48,290 <span class="stat-delta">+18%</span></div></div>
-            <div class="stat"><div class="stat-label">Pending payout</div><div class="stat-value">€12,438 <span class="stat-delta" style="color: var(--purple-400);">USDC</span></div></div>
+            <div class="stat"><div class="stat-label">Pending payout</div><div class="stat-value">€12,438 <span class="stat-delta" style="color: var(--accent-1);">USDC</span></div></div>
           </div>
           <div class="toolbar">
             <div style="display: flex; gap: 6px;">
@@ -482,24 +584,24 @@ body.show-hotspots .canvas-help { display: none; }
               <p class="page-lede">Listing <span class="num" style="color: var(--text-primary);">L-0001A4F</span> · created 2026-04-23</p>
               <div class="card" style="padding: 24px; margin-bottom: 16px;">
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
-                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Section</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">S102</div></div>
-                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Row / Seats</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">E · 14,15</div></div>
-                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Price / ea</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px; color: var(--green-400);">€120.00</div></div>
-                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Total</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">€240.00</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Section</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px;">S102</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Row / Seats</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px;">E · 14,15</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Price / ea</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px; color: var(--green-400);">€120.00</div></div>
+                  <div><div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Total</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px;">€240.00</div></div>
                 </div>
               </div>
               <div class="card" style="padding: 20px; margin-bottom: 16px;">
                 <div class="summary-title">Sync status per marketplace</div>
                 <div style="display: grid; gap: 8px;">
-                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> VividSeats</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 8881924</span></div>
-                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span> Ticombo</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 441199</span></div>
-                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span> HelloTickets</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 2033158</span></div>
-                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 6px;"><span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span> SeatGeek</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 77204</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px;"><span><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> VividSeats</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 8881924</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px;"><span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span> Ticombo</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 441199</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px;"><span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span> HelloTickets</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 2033158</span></div>
+                  <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 10px;"><span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span> SeatGeek</span><span class="badge badge-active"><span class="live-dot"></span>Live · ID 77204</span></div>
                 </div>
               </div>
               <div class="card" style="padding: 20px;">
                 <div class="summary-title">Activity</div>
-                <div style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); line-height: 1.8;">
+                <div style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1.8;">
                   <div>14:32:04 · Listing created by Karlo K.</div>
                   <div>14:32:08 · Sync job enqueued for 4 marketplaces</div>
                   <div>14:32:12 · VIV accepted (id 8881924, 4s)</div>
@@ -522,7 +624,7 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="card" style="padding: 20px;">
                 <div class="summary-title">Event</div>
                 <div style="font-weight: 600; margin-bottom: 6px;">Coldplay — Music of the Spheres</div>
-                <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); line-height: 1.6;">Wembley Stadium<br>2026-07-04 · 19:30<br>EVT-0x44A21</div>
+                <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1.6;">Wembley Stadium<br>2026-07-04 · 19:30<br>EVT-0x44A21</div>
               </div>
             </div>
           </div>
@@ -548,18 +650,18 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="field"><input class="input" placeholder="Search artist, team, venue…" style="font-size: 14px; padding: 12px;"></div>
               <div style="margin-top: 20px;">
                 <div style="background: var(--bg-surface); border: 1px solid var(--blue-500); background: rgba(59,130,246,0.05); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px; margin-bottom: 8px; cursor: pointer;">
-                  <div style="width: 44px; height: 44px; border-radius: 6px; background: linear-gradient(135deg, var(--purple-500), var(--cyan-400));"></div>
-                  <div style="flex: 1;"><div style="font-weight: 500;">Coldplay — Music of the Spheres</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-07-04</div></div>
+                  <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2));"></div>
+                  <div style="flex: 1;"><div style="font-weight: 500;">Coldplay — Music of the Spheres</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">Wembley · 2026-07-04</div></div>
                   <div><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></div>
                 </div>
                 <div style="background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px; margin-bottom: 8px;">
-                  <div style="width: 44px; height: 44px; border-radius: 6px; background: linear-gradient(135deg, var(--amber-500), var(--red-500));"></div>
-                  <div style="flex: 1;"><div style="font-weight: 500;">Taylor Swift — Eras Tour</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Munich · 2026-07-15</div></div>
+                  <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, var(--amber-500), var(--red-500));"></div>
+                  <div style="flex: 1;"><div style="font-weight: 500;">Taylor Swift — Eras Tour</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">Munich · 2026-07-15</div></div>
                   <div><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span></div>
                 </div>
                 <div style="background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px;">
-                  <div style="width: 44px; height: 44px; border-radius: 6px; background: linear-gradient(135deg, var(--green-500), var(--cyan-400));"></div>
-                  <div style="flex: 1;"><div style="font-weight: 500;">UEFA Champions League Final</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-05-30</div></div>
+                  <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, var(--green-500), var(--cyan-400));"></div>
+                  <div style="flex: 1;"><div style="font-weight: 500;">UEFA Champions League Final</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">Wembley · 2026-05-30</div></div>
                   <div><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span></div>
                 </div>
               </div>
@@ -573,7 +675,7 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="card" style="padding: 14px; margin-bottom: 20px;">
                 <div style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Selected event</div>
                 <div style="font-weight: 600; margin-bottom: 4px;">Coldplay — Music of the Spheres</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Wembley · 2026-07-04</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">Wembley · 2026-07-04</div>
               </div>
               <div style="font-size: 12px; color: var(--text-muted);">Add seats and price in the next step.</div>
             </aside>
@@ -622,7 +724,7 @@ body.show-hotspots .canvas-help { display: none; }
 
               <div class="field">
                 <label class="label-txt">Restrictions (optional)</label>
-                <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 6px; min-height: 42px; align-items: center;">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 10px; min-height: 42px; align-items: center;">
                   <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--amber-950); color: var(--amber-400); border: 1px solid rgba(245,158,11,0.3); border-radius: 999px; font-size: 11px; font-weight: 500;">21+ only <span style="cursor: pointer; opacity: 0.6;">✕</span></span>
                   <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--cyan-950); color: var(--cyan-400); border: 1px solid rgba(34,211,238,0.3); border-radius: 999px; font-size: 11px; font-weight: 500;">Mobile entry only <span style="cursor: pointer; opacity: 0.6;">✕</span></span>
                   <input type="text" placeholder="+ Add restriction…" style="background: transparent; border: none; color: var(--text-secondary); font-size: 12px; outline: none; flex: 1; min-width: 140px;">
@@ -630,7 +732,7 @@ body.show-hotspots .canvas-help { display: none; }
                 <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Common: Wheelchair accessible · Will-call required · Re-entry not permitted · Obstructed view · Side stage · Print-at-home only</div>
               </div>
 
-              <div class="field" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 6px;">
+              <div class="field" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 10px;">
                 <div>
                   <div style="font-weight: 500; font-size: 13px;">Publish immediately</div>
                   <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Off → save as draft, publish manually later from dashboard</div>
@@ -720,7 +822,7 @@ body.show-hotspots .canvas-help { display: none; }
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
                   <div><div style="font-size: 10px; color: var(--text-muted);">Artist / Performer</div><div style="font-weight: 600; font-size: 14px; margin-top: 2px;">Coldplay</div></div>
                   <div><div style="font-size: 10px; color: var(--text-muted);">Event name</div><div style="font-weight: 600; font-size: 14px; margin-top: 2px;">Music of the Spheres Tour</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Date & time</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">2026-07-04 · 19:30</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Date & time</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; margin-top: 2px;">2026-07-04 · 19:30</div></div>
                   <div><div style="font-size: 10px; color: var(--text-muted);">Venue</div><div style="font-weight: 600; font-size: 14px; margin-top: 2px;">Wembley Stadium · London</div></div>
                 </div>
               </div>
@@ -740,10 +842,10 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="card" style="padding: 22px; margin-bottom: 14px;">
                 <div class="summary-title">Ticket Details</div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px;">
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Section</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">S102</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Row</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">E</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Seat from / to</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">14 → 15</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Quantity</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-top: 2px;">2×</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Section</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; margin-top: 2px;">S102</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Row</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; margin-top: 2px;">E</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Seat from / to</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; margin-top: 2px;">14 → 15</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Quantity</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; margin-top: 2px;">2×</div></div>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
                   <div><div style="font-size: 10px; color: var(--text-muted);">Split rule</div><div style="font-weight: 500; font-size: 13px; margin-top: 2px;">Pairs only</div></div>
@@ -771,37 +873,37 @@ body.show-hotspots .canvas-help { display: none; }
                   <tbody>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
                       <td style="padding: 10px 0; color: var(--text-secondary);">Listing Price on Platforms</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€263.04 – €271.50</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€131.52 – €135.75</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500;">€263.04 – €271.50</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500;">€131.52 – €135.75</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
                       <td style="padding: 10px 0; color: var(--text-secondary);">Potential Sale Total</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€240.00</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500;">€120.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500;">€240.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500;">€120.00</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
                       <td style="padding: 10px 0; color: var(--text-secondary);">Potential Payout</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500; color: var(--green-400);">€216.00</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 500; color: var(--green-400);">€108.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; color: var(--green-400);">€216.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; color: var(--green-400);">€108.00</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
                       <td style="padding: 10px 0; color: var(--text-secondary);">Cost</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">€200.00</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">€100.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-muted);">€200.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-muted);">€100.00</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
                       <td style="padding: 10px 0; font-weight: 600;">Potential Profit</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">+€16.00</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">+€8.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green-400);">+€16.00</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green-400);">+€8.00</td>
                     </tr>
                     <tr>
                       <td style="padding: 10px 0; font-weight: 600;">Potential ROI</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">8.00%</td>
-                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--green-400);">8.00%</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green-400);">8.00%</td>
+                      <td style="padding: 10px 0; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green-400);">8.00%</td>
                     </tr>
                   </tbody>
                 </table>
-                <div style="margin-top: 12px; padding: 10px 12px; background: var(--bg-canvas); border-radius: 6px; font-size: 11px; color: var(--text-muted); font-style: italic;">
+                <div style="margin-top: 12px; padding: 10px 12px; background: var(--bg-canvas); border-radius: 10px; font-size: 11px; color: var(--text-muted); font-style: italic;">
                   Displayed payout is for bank transfers (SEPA). Crypto (USDC) payout has an extra 5% deduction.
                 </div>
               </div>
@@ -830,7 +932,7 @@ body.show-hotspots .canvas-help { display: none; }
       <section class="frame" data-frame-id="9" data-frame-name="Publish success" data-frame-group="New listing">
         <div class="frame-header"><span class="tag">Frame 9</span> Publish success · syncing state</div>
         <div style="background: var(--bg-canvas); min-height: 900px; position: relative;">
-          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--green-400); font-family: var(--font-mono);">● PUBLISHED</div><div class="avatar">KK</div></div>
+          <div class="app-topbar"><div class="app-logo"><span class="app-logo-mark"></span> TicketSync</div><div style="font-size: 12px; color: var(--green-400); font-family: var(--font-num); font-variant-numeric: tabular-nums;">● PUBLISHED</div><div class="avatar">KK</div></div>
           <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 840px;">
             <div style="width: 100px; height: 100px; border-radius: 50%; background: var(--green-950); border: 2px solid var(--green-500); display: flex; align-items: center; justify-content: center; font-size: 48px; color: var(--green-400); margin-bottom: 24px;">✓</div>
             <h1 style="font-size: 32px; margin: 0 0 8px; font-weight: 700;">Listing published</h1>
@@ -937,23 +1039,23 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="card" style="padding: 22px; margin-bottom: 16px;">
                 <div class="summary-title">Order</div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Price</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px; color: var(--green-400);">€1,780</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Fee</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">€213.60</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Net</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 20px;">€1,566.40</div></div>
-                  <div><div style="font-size: 10px; color: var(--text-muted);">Payout</div><div style="font-family: var(--font-mono); font-weight: 600; font-size: 14px; color: var(--purple-400);">Next Friday</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Price</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px; color: var(--green-400);">€1,780</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Fee</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px;">€213.60</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Net</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 20px;">€1,566.40</div></div>
+                  <div><div style="font-size: 10px; color: var(--text-muted);">Payout</div><div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--accent-1);">Next Friday</div></div>
                 </div>
               </div>
               <div class="card" style="padding: 22px; margin-bottom: 16px;">
                 <div class="summary-title">Deliver tickets</div>
                 <div style="border: 2px dashed var(--border-default); border-radius: 8px; padding: 32px; text-align: center; color: var(--text-muted);">
                   <div style="font-size: 32px; margin-bottom: 8px;">⬆</div>
-                  <div>Drag PDF here or <a style="color: var(--blue-400); cursor: pointer;">browse files</a></div>
-                  <div style="font-size: 11px; margin-top: 6px; font-family: var(--font-mono);">Mobile transfer instructions also accepted</div>
+                  <div>Drag PDF here or <a style="color: var(--accent-1); cursor: pointer; font-weight: 500;">browse files</a></div>
+                  <div style="font-size: 11px; margin-top: 6px; font-family: var(--font-num); font-variant-numeric: tabular-nums;">Mobile transfer instructions also accepted</div>
                 </div>
               </div>
               <div class="card" style="padding: 20px;">
                 <div class="summary-title">Activity</div>
-                <div style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); line-height: 1.8;">
+                <div style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-num); font-variant-numeric: tabular-nums; line-height: 1.8;">
                   <div>14:04:02 · Buyer #88021 purchased on VividSeats</div>
                   <div>14:04:03 · Listing marked SOLD · unpublishing on TIC, HLT, SGK</div>
                   <div>14:04:04 · TIC unpublished (1s)</div>
@@ -1002,8 +1104,8 @@ body.show-hotspots .canvas-help { display: none; }
             </div>
             <div class="card" style="padding: 16px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
               <div style="display: flex; gap: 14px; align-items: center;">
-                <div style="width: 40px; height: 40px; border-radius: 8px; background: var(--purple-950); border: 1px solid rgba(168,85,247,0.3); display: flex; align-items: center; justify-content: center; color: var(--purple-400);">◆</div>
-                <div><div style="font-weight: 600;">Next crypto payout: Friday 08:00 UTC</div><div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">Auto-settles 12,438.20 USDC</div></div>
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: var(--purple-950); border: 1px solid rgba(168,85,247,0.3); display: flex; align-items: center; justify-content: center; color: var(--accent-1);">◆</div>
+                <div><div style="font-weight: 600;">Next crypto payout: Friday 08:00 UTC</div><div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">Auto-settles 12,438.20 USDC</div></div>
               </div>
               <div data-goto="13" data-goto-label="Withdraw modal"><button class="btn btn-secondary">Withdraw now</button></div>
             </div>
@@ -1036,7 +1138,7 @@ body.show-hotspots .canvas-help { display: none; }
           <div class="modal-overlay">
             <div class="modal">
               <h2>Withdraw now</h2>
-              <p>Send <strong style="color: var(--text-primary); font-family: var(--font-mono);">12,438.20 USDC</strong> to your wallet on Polygon. On-chain fee is paid by TicketSync.</p>
+              <p>Send <strong style="color: var(--text-primary); font-family: var(--font-num); font-variant-numeric: tabular-nums;">12,438.20 USDC</strong> to your wallet on Polygon. On-chain fee is paid by TicketSync.</p>
               <div class="card" style="padding: 16px; margin-bottom: 16px;">
                 <div class="p-row"><span class="l">From</span><span class="v">Platform custodial account</span></div>
                 <div class="p-row"><span class="l">To wallet</span><span class="v" style="color: var(--cyan-400);">0x4b8f...2c19</span></div>
@@ -1063,12 +1165,12 @@ body.show-hotspots .canvas-help { display: none; }
             <p class="page-lede">Account, payouts, marketplaces, notifications.</p>
             <div style="display: grid; grid-template-columns: 200px 1fr; gap: 32px;">
               <nav style="display: flex; flex-direction: column; gap: 2px;">
-                <div style="padding: 8px 12px; border-radius: 6px; background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; font-weight: 500;">Profile</div>
-                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Payout accounts</div>
-                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Marketplaces</div>
-                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Notifications</div>
-                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">API keys</div>
-                <div style="padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); font-size: 13px;">Team</div>
+                <div style="padding: 8px 12px; border-radius: 10px; background: var(--bg-elevated); color: var(--text-primary); font-size: 13px; font-weight: 500;">Profile</div>
+                <div style="padding: 8px 12px; border-radius: 10px; color: var(--text-secondary); font-size: 13px;">Payout accounts</div>
+                <div style="padding: 8px 12px; border-radius: 10px; color: var(--text-secondary); font-size: 13px;">Marketplaces</div>
+                <div style="padding: 8px 12px; border-radius: 10px; color: var(--text-secondary); font-size: 13px;">Notifications</div>
+                <div style="padding: 8px 12px; border-radius: 10px; color: var(--text-secondary); font-size: 13px;">API keys</div>
+                <div style="padding: 8px 12px; border-radius: 10px; color: var(--text-secondary); font-size: 13px;">Team</div>
               </nav>
               <div>
                 <div class="card" style="padding: 24px; margin-bottom: 16px;">
@@ -1077,7 +1179,7 @@ body.show-hotspots .canvas-help { display: none; }
                     <div class="field"><label class="label-txt">Business name</label><input class="input" value="Karlo Tickets d.o.o."></div>
                     <div class="field"><label class="label-txt">Contact email</label><input class="input" value="contact@karloknezic.com"></div>
                     <div class="field"><label class="label-txt">Country</label><input class="input" value="Croatia (HR)"></div>
-                    <div class="field"><label class="label-txt">Account status</label><div style="padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 6px;"><span class="badge badge-active">● Active</span></div></div>
+                    <div class="field"><label class="label-txt">Account status</label><div style="padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: 10px;"><span class="badge badge-active">● Active</span></div></div>
                   </div>
                 </div>
                 <div class="card" style="padding: 24px; margin-bottom: 16px;">
@@ -1102,7 +1204,7 @@ body.show-hotspots .canvas-help { display: none; }
           <div class="app-topbar"><div class="app-topbar-left"><div class="app-logo"><span class="app-logo-mark admin"></span> TicketSync</div><span class="admin-tag">ADMIN</span><nav class="app-nav"><a class="active">Disputes</a><a>Ledger</a><a>Reconciliation</a><a>Sellers</a></nav></div><div class="app-topbar-right"><div data-goto="3" data-goto-label="Exit admin"><button class="btn btn-secondary btn-sm">↩ Exit admin</button></div></div></div>
           <div class="admin-shell">
             <aside class="queue">
-              <div class="queue-head"><div class="summary-title">Open disputes</div><div class="queue-count">7</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">Oldest: 1d 4h · SLA 48h</div></div>
+              <div class="queue-head"><div class="summary-title">Open disputes</div><div class="queue-count">7</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 2px;">Oldest: 1d 4h · SLA 48h</div></div>
               <div style="padding: 10px 14px; display: flex; gap: 4px;"><span class="chip active">Open</span><span class="chip">Escalated</span><span class="chip">Resolved</span></div>
               <div class="q-row selected" data-goto="16" data-goto-label="Dispute detail"><div class="q-row-top"><span class="q-name">Ticket never delivered</span><span class="q-ago">1d 4h</span></div><div class="q-meta"><span class="q-id">DIS-0x7af3d</span><span class="q-flag q-flag-hi">HIGH</span><span style="color: var(--text-muted);">€1,780 · VIV</span></div></div>
               <div class="q-row"><div class="q-row-top"><span class="q-name">Wrong seat number</span><span class="q-ago">18h</span></div><div class="q-meta"><span class="q-id">DIS-0x2b18e</span><span class="q-flag q-flag-md">MID</span><span style="color: var(--text-muted);">€380 · TIC</span></div></div>
@@ -1115,7 +1217,7 @@ body.show-hotspots .canvas-help { display: none; }
             <section class="admin-viewer">
               <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
                 <div style="width: 48px; height: 48px; border-radius: 10px; background: var(--red-950); border: 1px solid rgba(239,68,68,0.3); display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--red-400);">!</div>
-                <div><div style="font-weight: 600; font-size: 18px;">Ticket never delivered</div><div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">DIS-0x7af3d · opened 1d 4h ago · SLA 44h remaining</div></div>
+                <div><div style="font-weight: 600; font-size: 18px;">Ticket never delivered</div><div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">DIS-0x7af3d · opened 1d 4h ago · SLA 44h remaining</div></div>
               </div>
               <div class="card" style="padding: 20px; margin-bottom: 14px;">
                 <div class="summary-title">Order context</div>
@@ -1129,11 +1231,11 @@ body.show-hotspots .canvas-help { display: none; }
               </div>
               <div class="card" style="padding: 20px; margin-bottom: 14px;">
                 <div class="summary-title">Buyer message</div>
-                <div style="padding: 14px; background: var(--bg-canvas); border-radius: 6px; font-size: 13px; line-height: 1.6; color: var(--text-primary);">"Match was yesterday. I never received the tickets. I'm requesting a full refund. I have screenshots of the messaging that I was told 'tickets would be transferred 3h before kickoff' and nothing arrived."</div>
+                <div style="padding: 14px; background: var(--bg-canvas); border-radius: 10px; font-size: 13px; line-height: 1.6; color: var(--text-primary);">"Match was yesterday. I never received the tickets. I'm requesting a full refund. I have screenshots of the messaging that I was told 'tickets would be transferred 3h before kickoff' and nothing arrived."</div>
               </div>
               <div class="card" style="padding: 20px;">
                 <div class="summary-title">Seller response</div>
-                <div style="padding: 14px; background: var(--bg-canvas); border-radius: 6px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); font-style: italic;">No response yet — seller notified 22h ago. Auto-escalation in 2h.</div>
+                <div style="padding: 14px; background: var(--bg-canvas); border-radius: 10px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); font-style: italic;">No response yet — seller notified 22h ago. Auto-escalation in 2h.</div>
               </div>
             </section>
             <aside class="admin-panel">
@@ -1208,34 +1310,34 @@ body.show-hotspots .canvas-help { display: none; }
 
           <div style="padding: 28px 24px; max-width: 1320px; margin: 0 auto;">
             <h1 class="page-h">Analytics</h1>
-            <p class="page-lede">Inventory & sales aggregates across all your listings. Time range: <strong style="color: var(--text-primary);">last 30 days</strong> · <a style="color: var(--blue-400); cursor: pointer;">change</a></p>
+            <p class="page-lede">Inventory & sales aggregates across all your listings. Time range: <strong style="color: var(--text-primary);">last 30 days</strong> · <a style="color: var(--accent-1); cursor: pointer; font-weight: 500;">change</a></p>
 
             <!-- Top-level totals -->
             <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px;">
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total listings</div>
-                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">87</div>
-                <div style="font-size: 11px; color: var(--green-400); font-family: var(--font-mono); margin-top: 4px;">↑ +6 vs prev 30d</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700;">87</div>
+                <div style="font-size: 11px; color: var(--green-400); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">↑ +6 vs prev 30d</div>
               </div>
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total seats</div>
-                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">194</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">avg 2.2 / listing</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700;">194</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">avg 2.2 / listing</div>
               </div>
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total face value</div>
-                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">€89,420</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">all active</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700;">€89,420</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">all active</div>
               </div>
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Total list value</div>
-                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700;">€142,830</div>
-                <div style="font-size: 11px; color: var(--green-400); font-family: var(--font-mono); margin-top: 4px;">↑ +4.2%</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700;">€142,830</div>
+                <div style="font-size: 11px; color: var(--green-400); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">↑ +4.2%</div>
               </div>
               <div class="card primary" style="padding: 16px 18px; background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(168,85,247,0.06)); border-color: rgba(34,197,94,0.3);">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Potential payout</div>
-                <div style="font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--green-400);">€127,450</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">if all sold today</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; color: var(--green-400);">€127,450</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">if all sold today</div>
               </div>
             </div>
 
@@ -1243,18 +1345,18 @@ body.show-hotspots .canvas-help { display: none; }
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;">
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Avg list price</div>
-                <div style="font-family: var(--font-mono); font-size: 22px; font-weight: 600;">€735.46</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">per ticket</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600;">€735.46</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">per ticket</div>
               </div>
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Avg face value</div>
-                <div style="font-family: var(--font-mono); font-size: 22px; font-weight: 600;">€461.13</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">per ticket</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600;">€461.13</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">per ticket</div>
               </div>
               <div class="card" style="padding: 16px 18px;">
                 <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px;">Avg markup</div>
-                <div style="font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: var(--green-400);">+59.5%</div>
-                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px;">list / face</div>
+                <div style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600; color: var(--green-400);">+59.5%</div>
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-top: 4px;">list / face</div>
               </div>
             </div>
 
@@ -1263,7 +1365,7 @@ body.show-hotspots .canvas-help { display: none; }
               <div class="card" style="padding: 0; overflow: hidden;">
                 <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
                   <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted);">Top events by inventory</div>
-                  <a style="font-size: 12px; color: var(--blue-400); cursor: pointer;">View all →</a>
+                  <a style="font-size: 12px; color: var(--accent-1); cursor: pointer; font-weight: 500;">View all →</a>
                 </div>
                 <table style="width: 100%; font-size: 13px;">
                   <thead>
@@ -1277,46 +1379,46 @@ body.show-hotspots .canvas-help { display: none; }
                   </thead>
                   <tbody>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Coldplay — Wembley</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-07-04</div></td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">14</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">32</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€18,420</td>
-                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">8</td>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Coldplay — Wembley</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">2026-07-04</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">14</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">32</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€18,420</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--green-400);">8</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">UEFA Champions League Final</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-05-30</div></td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">9</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">22</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€19,580</td>
-                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">5</td>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">UEFA Champions League Final</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">2026-05-30</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">9</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">22</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€19,580</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--green-400);">5</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">F1 Monaco GP</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-05-24</div></td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">7</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">12</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€17,400</td>
-                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">3</td>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">F1 Monaco GP</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">2026-05-24</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">7</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">12</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€17,400</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--green-400);">3</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Real Madrid vs Barcelona</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-10-26</div></td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">11</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">24</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€16,320</td>
-                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">4</td>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Real Madrid vs Barcelona</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">2026-10-26</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">11</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">24</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€16,320</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--green-400);">4</td>
                     </tr>
                     <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Taylor Swift — Munich</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-07-15</div></td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">8</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">18</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€9,720</td>
-                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--green-400);">2</td>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Taylor Swift — Munich</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">2026-07-15</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">8</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">18</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€9,720</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--green-400);">2</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Dua Lipa — Amsterdam</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">2026-09-22</div></td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">6</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono);">14</td>
-                      <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 600;">€5,950</td>
-                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-mono); color: var(--text-muted);">0</td>
+                      <td style="padding: 12px 18px;"><div style="font-weight: 500;">Dua Lipa — Amsterdam</div><div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-num); font-variant-numeric: tabular-nums;">2026-09-22</div></td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">6</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums;">14</td>
+                      <td style="padding: 12px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€5,950</td>
+                      <td style="padding: 12px 18px; text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-muted);">0</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1328,19 +1430,19 @@ body.show-hotspots .canvas-help { display: none; }
                   <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 14px;">Sales by marketplace (30d)</div>
                   <div style="display: grid; gap: 10px;">
                     <div>
-                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> 14 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€21,840</span></div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-viv-bg"><span class="mkt-dot" style="background: var(--mkt-viv)"></span>VIV</span> 14 sales</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€21,840</span></div>
                       <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 45%; background: var(--mkt-viv);"></div></div>
                     </div>
                     <div>
-                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span> 9 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€12,180</span></div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-tic-bg"><span class="mkt-dot" style="background: var(--mkt-tic)"></span>TIC</span> 9 sales</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€12,180</span></div>
                       <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 25%; background: var(--mkt-tic);"></div></div>
                     </div>
                     <div>
-                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span> 5 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€8,420</span></div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-hlt-bg"><span class="mkt-dot" style="background: var(--mkt-hlt)"></span>HLT</span> 5 sales</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€8,420</span></div>
                       <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 17%; background: var(--mkt-hlt);"></div></div>
                     </div>
                     <div>
-                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span> 3 sales</span><span style="font-family: var(--font-mono); font-weight: 600;">€5,850</span></div>
+                      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 12px;"><span class="mkt-badge mkt-sgk-bg"><span class="mkt-dot" style="background: var(--mkt-sgk)"></span>SGK</span> 3 sales</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600;">€5,850</span></div>
                       <div style="height: 4px; background: var(--bg-canvas); border-radius: 2px; overflow: hidden;"><div style="height: 100%; width: 13%; background: var(--mkt-sgk);"></div></div>
                     </div>
                   </div>
@@ -1350,12 +1452,12 @@ body.show-hotspots .canvas-help { display: none; }
                 <div class="card" style="padding: 18px;">
                   <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 14px;">P&L summary (30d)</div>
                   <div style="display: grid; gap: 8px; font-size: 13px;">
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Gross sales</span><span style="font-family: var(--font-mono); font-weight: 500;">€48,290</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Marketplace fees</span><span style="font-family: var(--font-mono); color: var(--text-muted);">-€5,795</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Platform fees</span><span style="font-family: var(--font-mono); color: var(--text-muted);">-€2,415</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Cost basis</span><span style="font-family: var(--font-mono); color: var(--text-muted);">-€34,200</span></div>
-                    <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);"><span style="font-weight: 600;">Net profit</span><span style="font-family: var(--font-mono); font-weight: 700; color: var(--green-400); font-size: 16px;">+€5,880</span></div>
-                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary); font-size: 12px;">Avg ROI per sale</span><span style="font-family: var(--font-mono); color: var(--green-400);">17.2%</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Gross sales</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500;">€48,290</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Marketplace fees</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-muted);">-€5,795</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Platform fees</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-muted);">-€2,415</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary);">Cost basis</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-muted);">-€34,200</span></div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle);"><span style="font-weight: 600;">Net profit</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green-400); font-size: 16px;">+€5,880</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-secondary); font-size: 12px;">Avg ROI per sale</span><span style="font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--green-400);">17.2%</span></div>
                   </div>
                 </div>
               </div>
@@ -1395,7 +1497,29 @@ let showHotspots = false;
 let commentMode = false;
 
 const LS_KEY = 'ticketsync_proto_comments';
+const LS_THEME = 'ticketsync_proto_theme';
 let comments = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+
+/* ============================================================
+   THEME TOGGLE (Phantom Switchable — dark default)
+   ============================================================ */
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  const icon = document.getElementById('theme-icon');
+  const label = document.getElementById('theme-label');
+  if (icon && label) {
+    icon.textContent = theme === 'light' ? '☀️' : '🌙';
+    label.textContent = theme === 'light' ? 'Light' : 'Dark';
+  }
+}
+function toggleTheme() {
+  const current = document.body.getAttribute('data-theme') || 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  localStorage.setItem(LS_THEME, next);
+}
+/* Boot theme before any layout */
+applyTheme(localStorage.getItem(LS_THEME) || 'dark');
 
 function goTo(n) {
   n = Math.max(1, Math.min(total, parseInt(n)));
@@ -1516,7 +1640,7 @@ function renderPinsOnCurrentFrame() {
     pin.style.top = c.y + 'px';
     pin.innerHTML = `<span>${idx + 1}</span>
       <div class="pin-popover" onclick="event.stopPropagation()">
-        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px; font-family: var(--font-mono);">Frame ${c.frameId} · Note #${idx + 1}</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px; font-family: var(--font-num); font-variant-numeric: tabular-nums;">Frame ${c.frameId} · Note #${idx + 1}</div>
         <textarea class="pin-textarea" placeholder="Što bi želio promijeniti ovdje? Piši na HR ili EN.">${c.text || ''}</textarea>
         <div class="pin-actions">
           <button class="proto-btn" style="color: var(--red-400); font-size: 11px;" onclick="deleteComment(${c.id})">Delete</button>
@@ -1614,6 +1738,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') prev();
   if (e.key === 'h' || e.key === 'H') toggleHotspots();
   if (e.key === 'c' || e.key === 'C') toggleCommentMode();
+  if (e.key === 't' || e.key === 'T') toggleTheme();
   if (/^\d$/.test(e.key)) goTo(parseInt(e.key));
 });
 
