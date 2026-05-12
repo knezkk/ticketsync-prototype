@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>TicketSync · Design Prototype (Figma-style)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TicketSync · Design Prototype</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -108,8 +109,8 @@ button { font-family: inherit; }
 /* ============================================================
    PROTOTYPE SHELL (Figma-like chrome around the frames)
    ============================================================ */
-.proto-shell { display: grid; grid-template-columns: 260px 1fr 320px; grid-template-rows: 48px 1fr; height: 100vh; }
-.proto-topbar { grid-column: 1 / 4; background: var(--shell-surface); border-bottom: 1px solid var(--shell-border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10; }
+.proto-shell { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: 52px 1fr; height: 100vh; }
+.proto-topbar { grid-column: 1 / 3; background: var(--shell-surface); border-bottom: 1px solid var(--shell-border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10; gap: 12px; }
 .proto-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
 .proto-brand .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--shell-accent), var(--blue-500)); }
 .proto-brand .label { color: var(--accent-1); font-size: 11px; font-weight: 600; padding: 3px 9px; background: var(--accent-soft); border-radius: 999px; font-family: var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
@@ -371,6 +372,67 @@ body[data-theme="light"] .modal { background: #ffffff; box-shadow: 0 30px 80px r
 /* Top help bar inside canvas */
 .canvas-help { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: var(--accent-soft); color: var(--accent-1); font-size: 11px; padding: 6px 14px; border-radius: 999px; z-index: 5; pointer-events: none; font-family: var(--font-sans); font-weight: 500; }
 body.show-hotspots .canvas-help { display: none; }
+
+/* Sidebar burger toggle button (visible on mobile) */
+.proto-btn-sidebar-toggle { display: none; font-size: 18px; padding: 4px 12px; }
+
+/* ============================================================
+   RESPONSIVE LAYOUT — tablet + mobile
+   ============================================================ */
+
+/* Tablet — collapse the left sidebar to an overlay (still toggleable) */
+@media (max-width: 1024px) {
+  .proto-shell { grid-template-columns: 1fr; grid-template-rows: 52px 1fr; }
+  .proto-topbar { grid-column: 1 / 2; }
+  .proto-sidebar {
+    position: fixed; top: 52px; left: 0; bottom: 0; width: 260px; z-index: 30;
+    transform: translateX(-100%); transition: transform 220ms ease;
+    box-shadow: 8px 0 24px rgba(0,0,0,0.25);
+  }
+  body.sidebar-open .proto-sidebar { transform: translateX(0); }
+  body.sidebar-open::after {
+    content: ''; position: fixed; top: 52px; left: 260px; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45); z-index: 25; backdrop-filter: blur(2px);
+  }
+  .proto-btn-sidebar-toggle { display: inline-flex; }
+  .canvas-help { display: none; }
+}
+
+/* Mobile — compact topbar; canvas scrolls both axes so 1440px frames are usable */
+@media (max-width: 768px) {
+  .proto-shell { grid-template-rows: 48px 1fr; }
+  .proto-topbar { padding: 0 10px; gap: 6px; }
+  .proto-brand .label { display: none; }
+  .proto-brand { font-size: 12px; }
+  .proto-frame-indicator { font-size: 10px; padding: 4px 8px; max-width: 38vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .proto-frame-indicator strong { margin-right: 2px; }
+  .proto-frame-indicator span:not(#frame-name) { display: none; }
+  .proto-btn { padding: 5px 8px; font-size: 11px; }
+  .proto-btn .kbd { display: none; }
+  #btn-hotspots, #theme-label { display: none; }
+  .proto-canvas { padding: 12px 0 24px; background-size: 16px 16px; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .frames { width: 1440px; margin: 0 auto; }
+  .frame { width: 1440px; margin: 0 0 8px; border-radius: 8px; }
+  .frame-header { display: none; }
+  /* Subtle hint that the frame is scrollable horizontally */
+  .proto-canvas::before {
+    content: '⇆ Scroll horizontally to see the full 1440px design';
+    display: block; position: sticky; top: 0; z-index: 4;
+    background: var(--accent-soft); color: var(--accent-1);
+    padding: 6px 12px; text-align: center; font-size: 10px; font-weight: 600;
+    border-radius: 999px; margin: 0 auto 12px; max-width: 280px; width: max-content;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Very small phones */
+@media (max-width: 480px) {
+  .proto-btn { padding: 4px 7px; }
+  .proto-topbar { padding: 0 8px; }
+  .proto-brand span:not(.dot):not(.label) { font-size: 12px; }
+  .proto-sidebar { width: 88vw; }
+  body.sidebar-open::after { left: 88vw; }
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -400,10 +462,9 @@ body.show-hotspots .canvas-help { display: none; }
       <button class="proto-btn" onclick="next()">Next →</button>
       <div style="width: 12px;"></div>
       <button class="proto-btn" id="btn-hotspots" onclick="toggleHotspots()">⟲ Hotspots <span class="kbd">H</span></button>
-      <button class="proto-btn" id="btn-comments" onclick="toggleCommentMode()">◉ Comment <span class="kbd">C</span></button>
-      <button class="proto-btn" onclick="exportNotes()">Export ↓</button>
       <div style="width: 12px;"></div>
       <button class="proto-btn" id="btn-theme" onclick="toggleTheme()" title="Switch dark/light"><span id="theme-icon">🌙</span> <span id="theme-label">Dark</span> <span class="kbd">T</span></button>
+      <button class="proto-btn proto-btn-sidebar-toggle" id="btn-sidebar" onclick="toggleSidebar()" title="Toggle frames sidebar" aria-label="Toggle frames sidebar">☰</button>
     </div>
   </header>
 
@@ -1469,20 +1530,6 @@ body.show-hotspots .canvas-help { display: none; }
     </div>
   </main>
 
-  <!-- RIGHT SIDEBAR: comments -->
-  <aside class="proto-comments">
-    <div class="comments-head">
-      <div class="comments-title">Your comments</div>
-      <div class="comments-count" id="comments-count">0</div>
-    </div>
-    <div class="comments-body" id="comments-body">
-      <div class="comment-empty">No comments yet.<br><br>Press <b>C</b> to enter comment mode,<br>then click anywhere on a frame to drop a pin.</div>
-    </div>
-    <div class="comments-footer">
-      <button class="proto-btn" onclick="exportNotes()">Export ↓</button>
-      <button class="proto-btn" onclick="clearNotes()" style="color: var(--red-400);">Clear all</button>
-    </div>
-  </aside>
 
 </div>
 
@@ -1533,6 +1580,7 @@ function goTo(n) {
   renderFrameList();
   renderPinsOnCurrentFrame();
   document.getElementById('canvas').scrollTo({ top: 0, behavior: 'smooth' });
+  maybeCloseSidebar();
 }
 function next() { goTo(current + 1); }
 function prev() { goTo(current - 1); }
@@ -1570,7 +1618,19 @@ function toggleHotspots() {
 function toggleCommentMode() {
   commentMode = !commentMode;
   document.body.classList.toggle('comment-mode', commentMode);
-  document.getElementById('btn-comments').classList.toggle('active', commentMode);
+  const b = document.getElementById('btn-comments');
+  if (b) b.classList.toggle('active', commentMode);
+}
+
+/* Sidebar toggle (mobile + collapsible on demand) */
+function toggleSidebar() {
+  document.body.classList.toggle('sidebar-open');
+}
+/* Auto-close sidebar after picking a frame on mobile */
+function maybeCloseSidebar() {
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    document.body.classList.remove('sidebar-open');
+  }
 }
 
 /* Hotspot navigation */
@@ -1676,29 +1736,15 @@ function deleteComment(id) {
 
 function saveComments() {
   localStorage.setItem(LS_KEY, JSON.stringify(comments));
-  document.getElementById('comments-count').textContent = comments.filter(c => c.text).length;
+  const c = document.getElementById('comments-count');
+  if (c) c.textContent = comments.filter(c => c.text).length;
 }
 
 function renderCommentsList() {
+  /* Comments panel removed in final-design preview mode — keep function a no-op so pin/save/delete still work without errors */
   const body = document.getElementById('comments-body');
-  const valid = comments.filter(c => c.text);
-  if (valid.length === 0) {
-    body.innerHTML = `<div class="comment-empty">No comments yet.<br><br>Press <b>C</b> to enter comment mode,<br>then click on a frame to drop a pin.</div>`;
-    document.getElementById('comments-count').textContent = 0;
-    return;
-  }
-  body.innerHTML = valid.slice().reverse().map((c, revIdx) => {
-    const pinIdxInFrame = comments.filter(x => x.frameId === c.frameId).findIndex(x => x.id === c.id) + 1;
-    return `<div class="comment-item" onclick="goTo(${c.frameId})">
-      <div class="comment-item-head">
-        <span class="comment-pin-num">${pinIdxInFrame}</span>
-        <span class="comment-frame">Frame ${c.frameId} · ${c.frameName.replace(/</g,'&lt;')}</span>
-        <span class="comment-time">${new Date(c.ts).toLocaleString()}</span>
-      </div>
-      <div class="comment-text">${c.text.replace(/</g,'&lt;')}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('comments-count').textContent = valid.length;
+  if (!body) return;
+  /* legacy: would render list here */
 }
 
 function exportNotes() {
