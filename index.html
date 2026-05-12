@@ -398,7 +398,7 @@ body.show-hotspots .canvas-help { display: none; }
   .canvas-help { display: none; }
 }
 
-/* Mobile — compact topbar; canvas scrolls both axes so 1440px frames are usable */
+/* Mobile — compact topbar; FRAMES are zoom-scaled to fit viewport width so layout adapts */
 @media (max-width: 768px) {
   .proto-shell { grid-template-rows: 48px 1fr; }
   .proto-topbar { padding: 0 10px; gap: 6px; }
@@ -410,18 +410,31 @@ body.show-hotspots .canvas-help { display: none; }
   .proto-btn { padding: 5px 8px; font-size: 11px; }
   .proto-btn .kbd { display: none; }
   #btn-hotspots, #theme-label { display: none; }
-  .proto-canvas { padding: 12px 0 24px; background-size: 16px 16px; overflow: auto; -webkit-overflow-scrolling: touch; }
-  .frames { width: 1440px; margin: 0 auto; }
-  .frame { width: 1440px; margin: 0 0 8px; border-radius: 8px; }
+  .proto-canvas { padding: 12px 8px 24px; background-size: 16px 16px; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .frames { width: 100%; margin: 0; }
+  .frame {
+    width: 1440px;
+    /* Shrink the 1440px design proportionally to fit viewport (zoom changes layout, transform alone doesn't) */
+    zoom: calc((100vw - 24px) / 1440);
+    -moz-transform: scale(calc((100vw - 24px) / 1440));
+    -moz-transform-origin: top left;
+    margin: 0 0 12px;
+    border-radius: 12px;
+  }
   .frame-header { display: none; }
-  /* Subtle hint that the frame is scrollable horizontally */
-  .proto-canvas::before {
-    content: '⇆ Scroll horizontally to see the full 1440px design';
-    display: block; position: sticky; top: 0; z-index: 4;
-    background: var(--accent-soft); color: var(--accent-1);
-    padding: 6px 12px; text-align: center; font-size: 10px; font-weight: 600;
-    border-radius: 999px; margin: 0 auto 12px; max-width: 280px; width: max-content;
-    font-family: var(--font-sans);
+  .canvas-help { display: none; }
+}
+
+/* Tablet — slightly less aggressive scaling for ≥768 and <1024 */
+@media (min-width: 768.01px) and (max-width: 1024px) {
+  .proto-canvas { padding: 16px 12px; overflow-x: hidden; overflow-y: auto; }
+  .frames { width: 100%; }
+  .frame {
+    width: 1440px;
+    zoom: calc((100vw - 32px) / 1440);
+    -moz-transform: scale(calc((100vw - 32px) / 1440));
+    -moz-transform-origin: top left;
+    margin: 0 auto 12px;
   }
 }
 
